@@ -1288,3 +1288,25 @@ details p { margin: 0.75rem 0 0; color: var(--slate-500); font-size: 0.95rem; }
 .offers-empty { max-width: 40rem; margin: 0 auto; text-align: center; }
 .offer-grid:empty { display: none; }
 #offers .row-between .btn[hidden] { display: none; }
+
+/* ---------- Contrast and alignment fixes (WCAG AA, 4.5:1 for text) ---------- */
+
+:root { --slate-400: #6b7280; } /* was #94a3b8, too pale for small text */
+
+/* Top bar: centre text and icons vertically */
+.topbar .container, .topbar-links { align-items: center; }
+.topbar { font-size: 0.82rem; }
+
+/* Coral (#ff5a5f) with white text is only 3:1, so filled buttons use the deeper red */
+.btn-primary { background: var(--accent-500); }
+.btn-primary:hover, .nav .btn:hover { background: var(--accent-600); }
+.kicker { color: var(--accent-500); }
+.nav a.active { color: var(--accent-600); }
+.hours td.closed { color: var(--accent-500); }
+.demo-banner { color: var(--accent-600); }
+.social-row a { background: rgb(255 255 255 / 0.12); color: #fff; }
+.social-row a:hover { background: var(--accent-500); }
+/* .nav a set the button text to grey; keep it white */
+.nav a.btn, .nav a.btn:hover { color: #fff; }
+:root { --slate-500: #5b6473; }
+.contact-option .go, .contact-option .icon { color: var(--accent-500); }
