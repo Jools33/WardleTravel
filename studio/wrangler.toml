@@ -5,6 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [assets]
 directory = "./public"
+binding = "ASSETS"
 
 # Drafts and posted offers. The deploy workflow creates this namespace on the
 # first run and fills in its id, so there's nothing to set up by hand.

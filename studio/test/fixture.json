@@ -1,13 +1,85 @@
 {
   "pack_name": "Peaks Pack 2027",
   "offers": [
-    {"supplier":"easyJet holidays","title":"Save up to £500 on easyJet holidays","headline":"Save up to £500","price_from":"up to £500 off","summary":"Save up to £500 on easyJet holidays and up to £300 on city breaks, minimum spend applies.","book_by":"2027-03-02","travel_dates":"Holidays until 31 October 2028","source_page":8,"facebook_caption":"New year, new holiday? ☀️ Save up to £500 on your next easyJet holiday, or up to £300 on a city break, when you book with us before 2 March. The more you spend, the more you save, and it works on holidays right up to October 2028. Pop into the shop or give us a call and we'll sort it for you. Minimum spend applies. T&Cs apply.","instagram_caption":"Save up to £500 on easyJet holidays ✈️ Book by 2 March for trips up to Oct 2028. Pop in or call us. T&Cs apply.","hashtags":["easyJetholidays","holidaydeals","summer2027","travelagent","offer"],"image_idea":"Sunny pool or beach","checks":"Minimum spend tiers apply, from £500 spend for £50 off."},
-    {"supplier":"TUI","title":"TUI Big Smile Sale","headline":"The Big Smile Sale","price_from":"up to £300 off","summary":"Up to £300 off new TUI beach holidays departing from May 2027.","book_by":"2027-02-01","travel_dates":"1 May 2027 to 31 October 2028","source_page":10,"facebook_caption":"The TUI Big Smile Sale is here 😁 Get £100 off when you spend £1,000, £200 off when you spend £2,000, or £300 off when you spend £3,000 on a new TUI beach holiday departing from May 2027. Book before 1 February. Pop into the shop or give us a call and we'll do the searching for you. T&Cs apply.","instagram_caption":"TUI Big Smile Sale 😁 Up to £300 off beach holidays from May 2027. Book by 1 Feb. T&Cs apply.","hashtags":["TUI","BigSmileSale","beachholiday","summer2027","offer"],"image_idea":"Family on a beach","checks":null},
-    {"supplier":"Riviera Travel","title":"10% off every Riviera Travel holiday","headline":"10% off every holiday","price_from":"10% off","summary":"Save 10% on every Riviera Travel holiday in 2027, 2028 and 2029.","book_by":"2027-03-02","travel_dates":"2027, 2028 and 2029 departures","source_page":26,"facebook_caption":"Save 10% on EVERY Riviera Travel holiday in 2027, 2028 and 2029 🌍 Escorted tours and river cruises with everything planned for you. Book before 2 March to get the saving. Come and chat to us about where you'd like to go, or give us a call. T&Cs apply.","instagram_caption":"10% off every Riviera Travel holiday 🌍 2027 to 2029 trips. Book by 2 March. T&Cs apply.","hashtags":["RivieraTravel","rivercruise","escortedtours","travelagent","offer"],"image_idea":"River cruise scenery","checks":null}
+    {
+      "supplier": "easyJet holidays",
+      "title": "Save up to £500 on easyJet holidays",
+      "headline": "Save up to £500",
+      "price_from": "up to £500 off",
+      "summary": "Save up to £500 on easyJet holidays and up to £300 on city breaks, minimum spend applies.",
+      "book_by": "2027-03-02",
+      "travel_dates": "Holidays until 31 October 2028",
+      "source_page": 8,
+      "facebook_caption": "New year, new holiday? ☀️ Save up to £500 on your next easyJet holiday, or up to £300 on a city break, when you book with us before 2 March. The more you spend, the more you save, and it works on holidays right up to October 2028. Pop into the shop or give us a call and we'll sort it for you. Minimum spend applies. T&Cs apply.",
+      "instagram_caption": "Save up to £500 on easyJet holidays ✈️ Book by 2 March for trips up to Oct 2028. Pop in or call us. T&Cs apply.",
+      "hashtags": [
+        "easyJetholidays",
+        "holidaydeals",
+        "summer2027",
+        "travelagent",
+        "offer"
+      ],
+      "image_idea": "Sunny pool or beach",
+      "checks": "Minimum spend tiers apply, from £500 spend for £50 off.",
+      "background": "beach-sunrise-waves.jpg"
+    },
+    {
+      "supplier": "TUI",
+      "title": "TUI Big Smile Sale",
+      "headline": "The Big Smile Sale",
+      "price_from": "up to £300 off",
+      "summary": "Up to £300 off new TUI beach holidays departing from May 2027.",
+      "book_by": "2027-02-01",
+      "travel_dates": "1 May 2027 to 31 October 2028",
+      "source_page": 10,
+      "facebook_caption": "The TUI Big Smile Sale is here 😁 Get £100 off when you spend £1,000, £200 off when you spend £2,000, or £300 off when you spend £3,000 on a new TUI beach holiday departing from May 2027. Book before 1 February. Pop into the shop or give us a call and we'll do the searching for you. T&Cs apply.",
+      "instagram_caption": "TUI Big Smile Sale 😁 Up to £300 off beach holidays from May 2027. Book by 1 Feb. T&Cs apply.",
+      "hashtags": [
+        "TUI",
+        "BigSmileSale",
+        "beachholiday",
+        "summer2027",
+        "offer"
+      ],
+      "image_idea": "Family on a beach",
+      "checks": null,
+      "background": "infinity-pool-sea.jpg"
+    },
+    {
+      "supplier": "Riviera Travel",
+      "title": "10% off every Riviera Travel holiday",
+      "headline": "10% off every holiday",
+      "price_from": "10% off",
+      "summary": "Save 10% on every Riviera Travel holiday in 2027, 2028 and 2029.",
+      "book_by": "2027-03-02",
+      "travel_dates": "2027, 2028 and 2029 departures",
+      "source_page": 26,
+      "facebook_caption": "Save 10% on EVERY Riviera Travel holiday in 2027, 2028 and 2029 🌍 Escorted tours and river cruises with everything planned for you. Book before 2 March to get the saving. Come and chat to us about where you'd like to go, or give us a call. T&Cs apply.",
+      "instagram_caption": "10% off every Riviera Travel holiday 🌍 2027 to 2029 trips. Book by 2 March. T&Cs apply.",
+      "hashtags": [
+        "RivieraTravel",
+        "rivercruise",
+        "escortedtours",
+        "travelagent",
+        "offer"
+      ],
+      "image_idea": "River cruise scenery",
+      "checks": null,
+      "background": "german-old-town.jpg"
+    }
   ],
   "excluded": [
-    {"item":"easyJet £5 lifestyle voucher","reason":"Agent incentive"},
-    {"item":"TUI seats and meals codes (Tradepeak25)","reason":"Trade-only codes"},
-    {"item":"Newcastle airport cocktail masterclass","reason":"Agent competition, far airport"}
+    {
+      "item": "easyJet £5 lifestyle voucher",
+      "reason": "Agent incentive"
+    },
+    {
+      "item": "TUI seats and meals codes (Tradepeak25)",
+      "reason": "Trade-only codes"
+    },
+    {
+      "item": "Newcastle airport cocktail masterclass",
+      "reason": "Agent competition, far airport"
+    }
   ]
 }

@@ -28,7 +28,7 @@ main { padding: 20px 16px 80px; }
 .narrow { max-width: 420px; margin: 40px auto; }
 .muted { color: var(--slate-500); } .small { font-size: .875rem; }
 label { display: block; font-size: .8rem; font-weight: 600; color: var(--slate-700); margin: 12px 0 4px; }
-input, textarea { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--warm-200); border-radius: .75rem; background: #fff; color: var(--slate-900); }
+input, textarea, select { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border: 1px solid var(--warm-200); border-radius: .75rem; background: #fff; color: var(--slate-900); }
 input:focus, textarea:focus { outline: 2px solid var(--blush-2); border-color: var(--coral); }
 textarea { resize: vertical; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font: inherit; font-weight: 600; padding: 10px 16px; border-radius: 999px; border: 1px solid var(--warm-200); background: #fff; color: var(--slate-900); cursor: pointer; text-decoration: none; }

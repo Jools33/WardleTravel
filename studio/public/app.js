@@ -3,7 +3,7 @@
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
-const state = { offers: [], status: null, photos: {} };
+const state = { offers: [], status: null, photos: {}, library: [], libraryImages: {} };
 
 // ---------- API ----------
 
@@ -111,6 +111,12 @@ export async function drawOfferImage(offer, photo) {
     g.addColorStop(1, "rgba(92,31,34,0.95)");
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, W);
+    // Soft shade at the top so the logo and supplier name stay readable.
+    const top = ctx.createLinearGradient(0, 0, 0, 260);
+    top.addColorStop(0, "rgba(0,0,0,0.38)");
+    top.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = top;
+    ctx.fillRect(0, 0, W, 260);
   } else {
     const g = ctx.createLinearGradient(0, 0, W, W);
     g.addColorStop(0, BRAND.coral);
@@ -183,6 +189,23 @@ export async function drawOfferImage(offer, photo) {
   return canvas;
 }
 
+// Photo for an offer: Kate's own upload first, then the library photo the AI picked.
+async function photoFor(offer) {
+  if (state.photos[offer.id]) return state.photos[offer.id];
+  if (!offer.background || !state.library.some((img) => img.file === offer.background)) return null;
+  if (!state.libraryImages[offer.background]) {
+    state.libraryImages[offer.background] = new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = "/library/" + encodeURIComponent(offer.background);
+    });
+  }
+  return state.libraryImages[offer.background];
+}
+
+const renderImage = async (offer) => drawOfferImage(offer, await photoFor(offer));
+
 const canvasToBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
 
 function loadImageFile(file) {
@@ -230,7 +253,7 @@ function render() {
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 async function refreshPreview(card, offer) {
-  const canvas = await drawOfferImage(offer, state.photos[offer.id]);
+  const canvas = await renderImage(offer);
   $(".preview", card).src = canvas.toDataURL("image/jpeg", 0.85);
   $('[data-action="no-photo"]', card).hidden = !state.photos[offer.id];
 }
@@ -271,6 +294,22 @@ function offerCard(offer) {
     });
   });
 
+  const select = $(".bg-select", card);
+  select.innerHTML =
+    `<option value="">Plain red design</option>` +
+    state.library.map((img) => `<option value="${esc(img.file)}">${esc(img.title)}</option>`).join("");
+  select.value = offer.background || "";
+  select.addEventListener("change", async () => {
+    const o = get();
+    o.background = select.value || null;
+    refreshPreview(card, o);
+    try {
+      await putOffer(o.id, { background: o.background });
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
   $(".photo-input", card).addEventListener("change", async (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -301,7 +340,7 @@ function offerCard(offer) {
       return refreshPreview(card, o);
     }
     if (action === "save-image") {
-      const blob = await canvasToBlob(await drawOfferImage(o, state.photos[o.id]));
+      const blob = await canvasToBlob(await renderImage(o));
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = `${(o.supplier + "-" + o.headline).toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`;
@@ -320,7 +359,7 @@ function offerCard(offer) {
         return toast("Facebook isn't connected yet. Copy the text and save the image instead.");
       }
       const form = new FormData();
-      form.append("image", await canvasToBlob(await drawOfferImage(o, state.photos[o.id])), "offer.jpg");
+      form.append("image", await canvasToBlob(await renderImage(o)), "offer.jpg");
       form.append("caption", o.facebook_caption);
       form.append("facebook", String(toFacebook));
       form.append("site", String($(".to-site", card).checked));
@@ -437,6 +476,10 @@ async function start() {
   $("#app").hidden = false;
   $("#logout").hidden = false;
   renderBanners();
+  state.library = await fetch("/library/library.json")
+    .then((r) => (r.ok ? r.json() : { images: [] }))
+    .then((d) => d.images || [])
+    .catch(() => []);
   state.offers = await api("/api/offers");
   render();
   if (state.offers.some((o) => o.status === "draft")) showTab("drafts");

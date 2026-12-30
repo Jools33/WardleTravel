@@ -3,8 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "library": "node scripts/copy-library.mjs",
+    "predev": "node scripts/copy-library.mjs",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "deploy": "node scripts/copy-library.mjs && wrangler deploy",
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {

@@ -3,7 +3,7 @@ name: Deploy Offer Studio
 on:
   push:
     branches: [main]
-    paths: ["studio/**", ".github/workflows/deploy-studio.yml"]
+    paths: ["studio/**", "images/library/**", ".github/workflows/deploy-studio.yml"]
   workflow_dispatch:
 
 concurrency: deploy-studio
@@ -28,6 +28,8 @@ jobs:
       - run: npm test
       - name: Set up storage
         run: node scripts/ensure-kv.mjs
+      - name: Copy photo library
+        run: npm run library
       - name: Deploy
         run: npx wrangler deploy
       - name: Copy secrets to the studio

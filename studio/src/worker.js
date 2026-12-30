@@ -68,6 +68,16 @@ async function saveOffers(env, offers) {
   await env.STUDIO.put(OFFERS_KEY, JSON.stringify(offers));
 }
 
+// The photo library is copied into the app's static files at deploy time.
+async function loadLibrary(request, env) {
+  try {
+    const res = await env.ASSETS.fetch(new Request(new URL("/library/library.json", request.url)));
+    return res.ok ? (await res.json()).images || [] : [];
+  } catch {
+    return [];
+  }
+}
+
 const newId = () => crypto.randomUUID().slice(0, 8);
 
 // Fields Kate can change from the app.
@@ -82,6 +92,7 @@ const EDITABLE = [
   "facebook_caption",
   "instagram_caption",
   "hashtags",
+  "background",
   "status",
   "on_site",
 ];
@@ -103,6 +114,7 @@ async function handleExtract(request, env, ctx) {
   if (!file || typeof file === "string") return error("Choose a PDF to upload.");
   if (file.size > 30 * 1024 * 1024) return error("That PDF is over 30 MB. Try a smaller one.");
   const bytes = await file.arrayBuffer();
+  const library = await loadLibrary(request, env);
 
   // Reading a big pack can take a few minutes. Stream a heartbeat so phones
   // and networks don't drop the connection while we wait.
@@ -115,7 +127,7 @@ async function handleExtract(request, env, ctx) {
   const work = (async () => {
     try {
       await send({ type: "progress", seconds: 0 });
-      const result = await extractOffers(env, bytes, file.name);
+      const result = await extractOffers(env, bytes, file.name, library);
       const batch = newId();
       const created = new Date().toISOString();
       const drafts = result.offers.map((o) => ({

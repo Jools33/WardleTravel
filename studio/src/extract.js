@@ -22,6 +22,7 @@ const OFFER_SCHEMA = {
     "hashtags",
     "image_idea",
     "checks",
+    "background",
   ],
   properties: {
     supplier: { type: "string", description: "Supplier or brand, e.g. TUI, easyJet holidays, Riviera Travel." },
@@ -37,8 +38,16 @@ const OFFER_SCHEMA = {
     hashtags: { type: "array", items: { type: "string" } },
     image_idea: { type: "string", description: "What photo would suit the post." },
     checks: { ...nullableString, description: "Anything Kate should double-check before posting, or null." },
+    background: { ...nullableString, description: "File name of the best matching photo from the photo library, or null if none fits." },
   },
 };
+
+function resultSchema(library) {
+  const files = library.map((img) => img.file);
+  if (!files.length) return RESULT_SCHEMA;
+  const offer = { ...OFFER_SCHEMA, properties: { ...OFFER_SCHEMA.properties, background: { type: ["string", "null"], enum: [...files, null] } } };
+  return { ...RESULT_SCHEMA, properties: { ...RESULT_SCHEMA.properties, offers: { type: "array", items: offer } } };
+}
 
 const RESULT_SCHEMA = {
   type: "object",
@@ -86,7 +95,17 @@ Style
 - Don't mention commission, the consortium, or that the offer came from a trade pack.`;
 }
 
-export async function extractOffers(env, pdfBytes, fileName) {
+function libraryText(library) {
+  if (!library.length) return "There is no photo library, so set background to null.";
+  return (
+    "Photo library for post backgrounds. For each offer, pick the photo that best matches its destination or type of holiday " +
+    "(for example a river cruise photo for a river cruise, a Greek island for Greece, a beach for a beach sale). " +
+    "Avoid giving several offers the same photo when another fits well. Use null only if nothing fits.\n" +
+    library.map((img) => `- ${img.file}: ${img.title} (${img.tags.join(", ")})`).join("\n")
+  );
+}
+
+export async function extractOffers(env, pdfBytes, fileName, library = []) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined });
 
   const uploaded = await client.files.upload({
@@ -105,7 +124,7 @@ export async function extractOffers(env, pdfBytes, fileName) {
       thinking: { type: "adaptive" },
       output_config: {
         effort: "medium",
-        format: { type: "json_schema", schema: RESULT_SCHEMA },
+        format: { type: "json_schema", schema: resultSchema(library) },
       },
       system: systemPrompt(env),
       messages: [
@@ -113,6 +132,7 @@ export async function extractOffers(env, pdfBytes, fileName) {
           role: "user",
           content: [
             { type: "document", source: { type: "file", file_id: uploaded.id }, title: fileName || "Offer pack" },
+            { type: "text", text: libraryText(library) },
             { type: "text", text: "Find the customer-facing offers in this pack and write the posts." },
           ],
         },
