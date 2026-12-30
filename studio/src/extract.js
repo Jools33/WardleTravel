@@ -127,7 +127,7 @@ function libraryText(library) {
 // How many posts to write in one go. Big packs can hold 40+ offers, which is
 // more than one reply can fit, so we ask for the best ones and, if the reply
 // still runs out of room, try once more with a smaller limit.
-const OFFER_LIMITS = [10, 5];
+const OFFER_LIMITS = [15, 8];
 
 function limitText(limit) {
   return (
