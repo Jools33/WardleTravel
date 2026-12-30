@@ -7,6 +7,7 @@ A small web app for turning supplier offer PDFs into social media posts.
 3. Each offer gets a branded square image in the Wardle colours. You can swap in your own photo.
 4. Edit anything, then **Post to Facebook** (now or scheduled), or copy the text and save the image to post by hand.
 5. Posted offers appear in the "Latest offers" section of the website, and drop off when their booking date passes.
+6. The **Competitors** tab shows a monthly report on travel agents within 15 miles of Cheadle: a map with a catchment circle round each one (darker where they overlap), which towns are saturated or under-served, and each agent's network, estimated size, social media, reviews and offers.
 
 It runs as a Cloudflare Worker (free plan). The code is in this folder and deploys from GitHub Actions when it changes on `main`.
 
@@ -15,6 +16,7 @@ It runs as a Cloudflare Worker (free plan). The code is in this folder and deplo
 - Cloudflare Workers and KV: free plan.
 - Claude API: pay as you go. With the default model, Claude Sonnet 5.6, reading a pack costs roughly 15p for a 25-page PDF and about 50p for an 85-page one. If Sonnet misses offers or gets details wrong, set `CLAUDE_MODEL` to `claude-opus-5-6` in `wrangler.toml`. It's more thorough but costs about twice as much.
 - Facebook Graph API and GitHub: free.
+- Competitor reports: no API cost. A Claude scheduled task on the owner's Claude Pro plan ("Monthly local competitor check", 1st of each month at 7:23am, managed at [claude.ai/code/routines](https://claude.ai/code/routines)) does the research and uses ordinary Pro usage. It saves JSON to the private WardleTravelCompetitorAnalysis repo, branch `main`, in `reports/competitors/` (`latest.json` plus one file per month). The studio only reads it. The map uses OpenStreetMap tiles, with Leaflet served from `public/vendor/leaflet` (BSD licence).
 
 ## One-off setup
 
@@ -28,6 +30,7 @@ Add each value below as a repository secret in GitHub (**Settings → Secrets an
 | `STUDIO_PASSWORD` | Any password. Kate uses this to log in. |
 | `STUDIO_SESSION_SECRET` | Any long random string (40+ characters). It signs the login cookie. |
 | `SITE_GITHUB_TOKEN` | GitHub **Settings → Developer settings → Fine-grained tokens**. Give it access to WardleTravel only, with **Contents: Read and write**. |
+| `INSIGHTS_GITHUB_TOKEN` | For the Competitors tab. A second fine-grained token with access to **WardleTravelCompetitorAnalysis** only, **Contents: Read-only**. |
 | `SHOP_PHONE` | Optional. The shop number to use in captions. Kept as a secret so it isn't in the public code. |
 | `FB_PAGE_ID`, `FB_PAGE_TOKEN` | Optional at first, see below. Without them the studio works in copy-and-paste mode. |
 

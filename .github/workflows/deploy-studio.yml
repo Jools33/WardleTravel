@@ -41,9 +41,10 @@ jobs:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           SITE_GITHUB_TOKEN: ${{ secrets.SITE_GITHUB_TOKEN }}
           SHOP_PHONE: ${{ secrets.SHOP_PHONE }}
+          INSIGHTS_GITHUB_TOKEN: ${{ secrets.INSIGHTS_GITHUB_TOKEN }}
         run: |
           node -e '
-            const keys = ["ANTHROPIC_API_KEY","STUDIO_PASSWORD","SESSION_SECRET","FB_PAGE_ID","FB_PAGE_TOKEN","SITE_GITHUB_TOKEN","SHOP_PHONE"];
+            const keys = ["ANTHROPIC_API_KEY","STUDIO_PASSWORD","SESSION_SECRET","FB_PAGE_ID","FB_PAGE_TOKEN","SITE_GITHUB_TOKEN","SHOP_PHONE","INSIGHTS_GITHUB_TOKEN"];
             const out = Object.fromEntries(keys.filter(k => process.env[k]).map(k => [k, process.env[k]]));
             require("fs").writeFileSync("/tmp/secrets.json", JSON.stringify(out));
             console.log("Setting:", Object.keys(out).join(", ") || "nothing");

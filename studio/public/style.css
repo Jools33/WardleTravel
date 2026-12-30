@@ -126,3 +126,36 @@ body.locked { overflow: hidden; }
 .image-text { border: 1px solid var(--blush-2); background: var(--blush); border-radius: 1rem; padding: 4px 14px 12px; margin: 12px 0 0; }
 .image-text legend { font-weight: 700; color: var(--deep); padding: 0 6px; }
 .image-text input { background: #fff; }
+
+/* Competitors */
+.insight-head { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.insight-head select { width: auto; flex: none; }
+[data-panel="competitors"] .card { margin-bottom: 12px; }
+[data-panel="competitors"] ul { margin: 6px 0 0; padding-left: 1.2rem; }
+.competitor-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); align-items: start; }
+.competitor-list .card { margin: 0; }
+.competitor p { margin: 6px 0; }
+.competitor a, [data-panel="competitors"] a { color: var(--red); }
+@media (max-width: 560px) { .insight-head { flex-direction: column; } }
+.map-controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.map-controls label { margin: 0; }
+.map-controls select { width: auto; }
+.map-controls .check { display: flex; gap: 6px; align-items: center; font-weight: 500; }
+.map-controls .check input { width: auto; }
+.comp-map { height: 460px; border-radius: 1rem; overflow: hidden; border: 1px solid var(--warm-200); z-index: 0; }
+@media (max-width: 560px) { .comp-map { height: 360px; } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 4px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.key { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.key.home { background: var(--coral); }
+.key.shop { background: var(--red); }
+.key.chain { background: var(--deep); }
+.key.homeworker { background: #d9a441; border: 1px dashed var(--amber); }
+.table-wrap { overflow-x: auto; }
+table.areas { width: 100%; border-collapse: collapse; font-size: .9rem; }
+table.areas th, table.areas td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--warm-200); vertical-align: top; }
+table.areas .n { text-align: right; }
+.verdict { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.verdict.saturated { background: var(--deep); color: #fff; }
+.verdict.busy { background: var(--blush-2); color: var(--deep); }
+.verdict.under-served { background: var(--amber-bg); color: var(--amber); }
