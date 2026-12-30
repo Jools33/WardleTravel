@@ -42,6 +42,7 @@ test("website list keeps offers put on the site that are still live", () => {
     "2026-12-30",
   );
   assert.deepEqual(list.map((o) => o.id), ["e", "a", "d"]);
+  assert.equal(list[0].published_at, "2026-12-31");
 });
 
 test("photo library schema keeps enum values and their type in step", async () => {

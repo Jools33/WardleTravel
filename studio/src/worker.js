@@ -188,7 +188,9 @@ async function handlePublish(request, env, id) {
   const caption = form.get("caption") || offer.facebook_caption;
   const when = form.get("schedule"); // ISO date-time, optional
   const toFacebook = form.get("facebook") !== "false";
-  const toSite = form.get("site") !== "false";
+  // Everything posted to social media also goes on the website. Kate can take
+  // it down again from the studio.
+  const toSite = true;
   const imageBytes = await image.arrayBuffer();
 
   const result = {};

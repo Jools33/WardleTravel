@@ -396,7 +396,6 @@ function offerCard(offer) {
       form.append("image", await canvasToBlob(await renderImage(o)), "offer.jpg");
       form.append("caption", o.facebook_caption);
       form.append("facebook", String(toFacebook));
-      form.append("site", String($(".to-site", card).checked));
       if (toFacebook && $(".schedule-toggle", card).checked) {
         const when = new Date($(".schedule", card).value);
         const mins = (when - Date.now()) / 6e4;

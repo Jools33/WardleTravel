@@ -43,9 +43,10 @@ export function siteOffers(offers, today = new Date().toISOString().slice(0, 10)
     // Any offer Kate has put on the website, whether or not it went to Facebook.
     .filter((o) => o.on_site && (!o.book_by || o.book_by >= today))
     .sort((a, b) => (b.site_since || b.published || "").localeCompare(a.site_since || a.published || ""))
-    .slice(0, 12)
+    .slice(0, 60)
     .map((o) => ({
       id: o.id,
+      published_at: o.site_since || o.published || o.created || null,
       supplier: o.supplier,
       title: o.title,
       headline: o.headline,
