@@ -69,8 +69,7 @@ const RESULT_SCHEMA = {
 };
 
 function systemPrompt(env) {
-  const phone = env.SHOP_PHONE ? `Call us on ${env.SHOP_PHONE}` : "Give us a call";
-  return `You write social media posts for ${env.SHOP_NAME || "Wardle Travel"}, ${env.SHOP_DESCRIPTION || "a small, family-run independent travel agency in Staffordshire, England"}.
+    return `You write social media posts for ${env.SHOP_NAME || "Wardle Travel"}, ${env.SHOP_DESCRIPTION || "a small, family-run independent travel agency in Staffordshire, England"}.
 
 You are given a supplier or consortium offer pack written for travel agents. Your job is to find the offers that customers can actually benefit from, and write a post for each.
 
@@ -91,14 +90,17 @@ Accuracy
 Style
 - British English, warm, upbeat and vibrant, like a local shop that's excited to share a deal with its regulars.
 - Use plenty of emojis, but make them about the offer: places and flags (🇬🇷 🇪🇸 🏝️ 🏔️), transport (✈️ 🚢 🚆), the holiday type (🏖️ ⛷️ 🦁 🍷 🏰 🎢 🌴), and details (📅 💷 ⏰ 🏨 🍽️ 👨‍👩‍👧). Avoid smiley faces, hearts and hand gestures. Aim for 6 to 12 emojis in a Facebook post.
-- Use line breaks the way travel agents do on Facebook. Use real newline characters, and a blank line between blocks:
-  1. A short hook line that opens and ends with an emoji, for example "🌴☀️ Lanzarote from £399pp! ☀️🌴"
-  2. One or two short sentences selling the holiday.
-  3. The key facts as a list, one per line, each line starting with a matching emoji instead of a bullet, for example "✈️ Flights from Manchester", "🏨 4★ all inclusive", "📅 Travel May to October 2027", "⏰ Book by 31 January".
-  4. The call to action on its own lines, for example "📍 Pop into the shop" and "📞 ${phone}" (or "💬 Send us a message").
-  5. "T&Cs apply." on the last line.
+- Lay out the Facebook post in exactly four blocks, separated by one blank line, with real newline characters (never the two characters backslash and n):
+  Block 1, the hook: one short line that opens and ends with emojis, for example "🌴☀️ Lanzarote from £399pp! ☀️🌴"
+  Block 2, the sell: one or two short sentences, no more than 30 words.
+  Block 3, the facts: 3 to 5 lines with no blank lines between them, each starting with a matching emoji instead of a bullet, for example:
+    ✈️ Flights from Manchester
+    🏨 4★ all inclusive
+    ⏰ Book by 31 January
+  Block 4, booking: "📍 Pop in, 📞 call or 💬 message us to book." then "T&Cs apply." on the next line.
+- Keep every line short so it reads well on a phone. Never use more than one blank line in a row.
 - Facebook caption: 60 to 120 words, in that layout.
-- Instagram caption: under 60 words, the same hook line, then 2 to 4 short emoji lines with the key facts, then "📍 Pop in or message us to book" and "T&Cs apply.". No hashtags in the caption itself. Put 5 to 8 relevant hashtags in "hashtags", without the # sign, always including "offer" and the destination.
+- Instagram caption: under 60 words, in the same four blocks but with only 2 or 3 fact lines and a one-line sell. No hashtags in the caption itself. Put 5 to 8 relevant hashtags in "hashtags", without the # sign, always including "offer" and the destination.
 - Don't mention commission, the consortium, or that the offer came from a trade pack.`;
 }
 
@@ -157,8 +159,67 @@ export async function extractOffers(env, pdfBytes, fileName, library = []) {
     }
     const text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("");
     const result = JSON.parse(text);
+    for (const o of result.offers || []) tidyCaptions(o);
     return { ...result, usage: response.usage, model: response.model };
   } finally {
     await client.files.delete(uploaded.id).catch(() => {});
   }
+}
+
+// Fix up caption spacing: literal "\\n" from the model, stray spaces at line
+// ends, and runs of blank lines.
+export function tidyCaption(text) {
+  if (!text) return text;
+  return String(text)
+    .replace(/\\n/g, "\n")
+    .replace(/\r\n?/g, "\n")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+function tidyCaptions(o) {
+  o.facebook_caption = tidyCaption(o.facebook_caption);
+  o.instagram_caption = tidyCaption(o.instagram_caption);
+  return o;
+}
+
+const CAPTION_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["facebook_caption", "instagram_caption", "hashtags"],
+  properties: {
+    facebook_caption: OFFER_SCHEMA.properties.facebook_caption,
+    instagram_caption: OFFER_SCHEMA.properties.instagram_caption,
+    hashtags: OFFER_SCHEMA.properties.hashtags,
+  },
+};
+
+// Rewrite one offer's captions in the current house style, from the offer
+// details alone (no PDF), so older drafts can be brought up to date cheaply.
+export async function rewriteCaptions(env, offer) {
+  const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined });
+  const facts = {};
+  for (const k of ["supplier", "title", "headline", "price_from", "summary", "book_by", "travel_dates", "facebook_caption", "instagram_caption"]) facts[k] = offer[k] ?? null;
+  const response = await client.beta.messages.create({
+    model: env.CLAUDE_MODEL || "claude-sonnet-5-6",
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    thinking: { type: "adaptive" },
+    output_config: { effort: "low", format: { type: "json_schema", schema: CAPTION_SCHEMA } },
+    system: systemPrompt(env),
+    messages: [
+      {
+        role: "user",
+        content:
+          "Rewrite the Facebook and Instagram captions and hashtags for this offer in the style above. " +
+          "Use only the facts given here, including any in the current captions. Don't add new facts.\n\n" +
+          JSON.stringify(facts, null, 2),
+      },
+    ],
+  });
+  if (response.stop_reason !== "end_turn") throw new Error(`The AI stopped early (${response.stop_reason}). Please try again.`);
+  const text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+  return tidyCaptions(JSON.parse(text));
 }

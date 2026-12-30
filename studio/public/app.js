@@ -295,6 +295,7 @@ function offerCard(offer) {
   });
 
   setPhotoLabel(card, offer);
+  setSiteLabel(card, offer);
 
   $(".photo-input", card).addEventListener("change", async (e) => {
     const file = e.target.files[0];
@@ -332,6 +333,40 @@ function offerCard(offer) {
       });
     }
     if (action === "preview") return openPreview(o, $(".preview", card).src);
+    if (action === "site") {
+      const btn = e.target.closest("[data-action]");
+      btn.disabled = true;
+      btn.textContent = o.on_site ? "Taking it down…" : "Putting it up…";
+      try {
+        await setOnSite(o, !o.on_site);
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        btn.disabled = false;
+        setSiteLabel(card, o);
+      }
+      return;
+    }
+    if (action === "rewrite") {
+      const btn = e.target.closest("[data-action]");
+      btn.disabled = true;
+      btn.textContent = "Rewriting…";
+      try {
+        const updated = await api(`/api/offers/${o.id}/rewrite`, { method: "POST" });
+        for (const k of ["facebook_caption", "instagram_caption", "hashtags"]) o[k] = updated[k];
+        for (const el of $$("[data-field]", card)) {
+          const key = el.dataset.field;
+          if (key in updated) el.value = key === "hashtags" ? hashtagText(o.hashtags) : o[key] ?? "";
+        }
+        toast("Rewritten");
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Rewrite in the new style";
+      }
+      return;
+    }
     if (action === "copy-fb") return copy(o.facebook_caption);
     if (action === "copy-ig") return copy(`${o.instagram_caption}\n\n${hashtagText(o.hashtags)}`);
     if (action === "no-photo") {
@@ -361,7 +396,6 @@ function offerCard(offer) {
       form.append("image", await canvasToBlob(await renderImage(o)), "offer.jpg");
       form.append("caption", o.facebook_caption);
       form.append("facebook", String(toFacebook));
-      form.append("site", String($(".to-site", card).checked));
       if (toFacebook && $(".schedule-toggle", card).checked) {
         const when = new Date($(".schedule", card).value);
         const mins = (when - Date.now()) / 6e4;
@@ -393,6 +427,28 @@ function renderBanners() {
   if (!c.facebook) notes.push("Facebook isn't connected yet. You can still copy each post and save its image, then post it in Meta Business Suite and tap “I posted it myself”.");
   if (!c.sites) notes.push("The websites aren't connected yet, so offers won't appear there.");
   $("#banners").innerHTML = notes.map((n) => `<p class="banner">${esc(n)}</p>`).join("");
+}
+
+// ---------- Website ----------
+
+// Put an offer on the website (with its current post image) or take it down.
+async function setOnSite(offer, on) {
+  if (!state.status.configured.sites) throw new Error("The website isn't connected yet.");
+  const form = new FormData();
+  form.append("on", String(on));
+  if (on) form.append("image", await canvasToBlob(await renderImage(offer)), "offer.jpg");
+  const res = await api(`/api/offers/${offer.id}/site`, { method: "POST", body: form });
+  Object.assign(offer, res.offer);
+  toast(on ? "Now on the website" : "Taken off the website");
+  return offer;
+}
+
+function setSiteLabel(card, offer) {
+  const expired = offer.book_by && offer.book_by < today();
+  $(".site-state", card).textContent = offer.on_site ? "🌐 On the website now" : "Not on the website";
+  const btn = $('[data-action="site"]', card);
+  btn.textContent = offer.on_site ? "Take off the website" : "Put on the website";
+  btn.hidden = !offer.on_site && expired;
 }
 
 // ---------- Photo picker ----------
@@ -478,11 +534,11 @@ const linkify = (text) =>
 
 function captionBlock(text, lines, network) {
   const all = String(text || "").split("\n");
-  const long = all.length > lines || text.length > (network === "instagram" ? 125 : 480);
+  const long = all.length > lines || text.length > (network === "instagram" ? 125 : 250);
   if (!long) return `<div class="cap">${linkify(text)}</div>`;
   let short = all.slice(0, lines).join("\n");
   if (network === "instagram") short = short.slice(0, 125).replace(/\s+\S*$/, "");
-  else if (short.length > 480) short = short.slice(0, 480).replace(/\s+\S*$/, "");
+  else if (short.length > 250) short = short.slice(0, 250).replace(/\s+\S*$/, "");
   return `<div class="cap" data-full="${esc(text)}">${linkify(short)}… <button class="more">${network === "instagram" ? "more" : "See more"}</button></div>`;
 }
 
@@ -501,7 +557,7 @@ function openPreview(offer, imageSrc) {
             <div><strong>${esc(name)}</strong><span class="muted small">Just now · 🌐</span></div>
             <span class="dots">···</span>
           </div>
-          ${captionBlock(offer.facebook_caption, 5, "facebook")}
+          ${captionBlock(offer.facebook_caption, 4, "facebook")}
           <img class="mock-img" src="${imageSrc}" alt="">
           <div class="mock-stats muted small"><span>👍 0</span><span>0 comments</span></div>
           <div class="mock-actions"><span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div>
@@ -631,8 +687,7 @@ document.addEventListener("click", async (e) => {
     const id = site.closest("[data-id]").dataset.id;
     site.disabled = true;
     try {
-      const updated = await putOffer(id, { on_site: site.dataset.site === "on" });
-      Object.assign(state.offers.find((o) => o.id === id), updated);
+      await setOnSite(state.offers.find((o) => o.id === id), site.dataset.site === "on");
       render();
     } catch (err) {
       toast(err.message);
