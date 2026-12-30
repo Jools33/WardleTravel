@@ -758,7 +758,8 @@ function areasTable(areas) {
 }
 
 export function renderCompetitorReport(report) {
-  const comps = report.competitors || [];
+  // Shops and chains first, home-based sole traders after them.
+  const comps = [...(report.competitors || [])].sort((a, b) => (a.kind === "homeworker") - (b.kind === "homeworker"));
   return `
     ${report.summary ? `<div class="card"><h3>Summary</h3><p>${esc(report.summary)}</p></div>` : ""}
     ${report.takeaways?.length ? `<div class="card"><h3>Ideas for Wardle Travel</h3>${list(report.takeaways)}</div>` : ""}
@@ -813,7 +814,7 @@ function drawMap() {
     mapState.fitted = true;
   }
   const comps = (report.competitors || []).filter((c) => typeof c.lat === "number" && typeof c.lng === "number" && (withHome || c.kind !== "homeworker"));
-  for (const c of comps) {
+  for (const c of radius ? comps : []) {
     const st = STYLE[c.kind] || STYLE.independent;
     L.circle([c.lat, c.lng], { radius, weight: 1, opacity: 0.5, fillOpacity: 0.13, interactive: false, ...st }).addTo(layer);
   }
