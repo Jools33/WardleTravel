@@ -839,7 +839,7 @@ async function showMap(report) {
   try {
     const L = await loadLeaflet();
     if (!mapState.map) {
-      mapState.map = L.map("comp-map", { scrollWheelZoom: false }).setView([HOME.lat, HOME.lng], 10);
+      mapState.map = L.map("comp-map", { scrollWheelZoom: false, zoomSnap: 0.25 }).setView([HOME.lat, HOME.lng], 10);
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 18,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
