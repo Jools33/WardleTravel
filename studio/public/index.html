@@ -88,6 +88,17 @@
           <span class="bg-name"></span>
           <span class="bg-change">Change</span>
         </button>
+        <fieldset class="image-text">
+          <legend>✏️ Text on the image</legend>
+          <label>Headline</label><input data-field="headline" maxlength="60">
+          <div class="grid2">
+            <div><label>Price or saving badge</label><input data-field="price_from" maxlength="40"></div>
+            <div><label>Book by</label><input type="date" data-field="book_by"></div>
+          </div>
+          <label>Supplier name (top right)</label><input data-field="supplier" maxlength="40">
+          <label>Bottom line</label><input data-field="image_footer" maxlength="70" >
+          <p class="muted small">The image updates as you type. Leave a box empty to hide that line (the headline falls back to the offer title).</p>
+        </fieldset>
         <div class="media-actions">
           <label class="btn small">Change photo<input type="file" accept="image/*" class="photo-input" hidden></label>
           <button class="btn small" data-action="no-photo" hidden>Remove my photo</button>
@@ -100,10 +111,7 @@
         <p class="checks" hidden></p>
         <p class="checks atol-hold" hidden>Includes flights. Hold this offer back from Facebook, Instagram and the website until the shop's ATOL wording is added. UK rules need it on any advert for a holiday with flights.</p>
         <div class="grid2">
-          <div><label>Image headline</label><input data-field="headline"></div>
-          <div><label>Price or saving</label><input data-field="price_from"></div>
           <div><label>Price based on</label><input data-field="price_basis" placeholder="e.g. per person, two sharing, from Manchester"></div>
-          <div><label>Book by</label><input type="date" data-field="book_by"></div>
           <div><label>Travel</label><input data-field="travel_dates"></div>
         </div>
         <label class="check"><input type="checkbox" class="flights-toggle"> Includes flights</label>

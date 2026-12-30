@@ -85,6 +85,7 @@ const EDITABLE = [
   "supplier",
   "title",
   "headline",
+  "image_footer",
   "price_from",
   "price_basis",
   "includes_flights",
@@ -124,12 +125,15 @@ async function handleExtract(request, env, ctx) {
   const writer = writable.getWriter();
   const send = (obj) => writer.write(new TextEncoder().encode(JSON.stringify(obj) + "\n"));
   const started = Date.now();
-  const beat = setInterval(() => send({ type: "progress", seconds: Math.round((Date.now() - started) / 1000) }), 5000);
+  let note = null;
+  const beat = setInterval(() => send({ type: "progress", seconds: Math.round((Date.now() - started) / 1000), note }), 5000);
 
   const work = (async () => {
     try {
       await send({ type: "progress", seconds: 0 });
-      const result = await extractOffers(env, bytes, file.name, library);
+      const result = await extractOffers(env, bytes, file.name, library, (limit) => {
+        note = `This is a big pack, so it's picking the best ${limit} offers…`;
+      });
       const batch = newId();
       const created = new Date().toISOString();
       const drafts = result.offers.map((o) => ({
@@ -144,7 +148,7 @@ async function handleExtract(request, env, ctx) {
       }));
       const offers = await loadOffers(env);
       await saveOffers(env, [...drafts, ...offers]);
-      await send({ type: "done", batch, pack_name: result.pack_name, offers: drafts, excluded: result.excluded, usage: result.usage });
+      await send({ type: "done", batch, pack_name: result.pack_name, offers: drafts, excluded: result.excluded, more_offers_left_out: result.more_offers_left_out || 0, limit: result.limit, usage: result.usage });
     } catch (err) {
       await send({ type: "error", error: err.message || String(err) });
     } finally {
