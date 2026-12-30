@@ -69,7 +69,7 @@ const RESULT_SCHEMA = {
 };
 
 function systemPrompt(env) {
-  const phone = env.SHOP_PHONE ? `call us on ${env.SHOP_PHONE}` : "give us a call";
+  const phone = env.SHOP_PHONE ? `Call us on ${env.SHOP_PHONE}` : "Give us a call";
   return `You write social media posts for ${env.SHOP_NAME || "Wardle Travel"}, ${env.SHOP_DESCRIPTION || "a small, family-run independent travel agency in Staffordshire, England"}.
 
 You are given a supplier or consortium offer pack written for travel agents. Your job is to find the offers that customers can actually benefit from, and write a post for each.
@@ -89,9 +89,16 @@ Accuracy
 - Use "from" for lead-in prices and "up to" for maximum savings, exactly as the pack does. Always end captions with "T&Cs apply."
 
 Style
-- British English, warm and friendly, like a local shop talking to its regulars. One or two emojis at most.
-- Facebook caption: 50 to 100 words. Lead with the benefit, give the key details and the booking deadline, then a call to action such as "Pop into the shop or ${phone} and we'll sort it for you."
-- Instagram caption: under 40 words, no hashtags in the caption itself. Put 4 to 6 relevant hashtags in "hashtags", without the # sign, always including "offer".
+- British English, warm, upbeat and vibrant, like a local shop that's excited to share a deal with its regulars.
+- Use plenty of emojis, but make them about the offer: places and flags (🇬🇷 🇪🇸 🏝️ 🏔️), transport (✈️ 🚢 🚆), the holiday type (🏖️ ⛷️ 🦁 🍷 🏰 🎢 🌴), and details (📅 💷 ⏰ 🏨 🍽️ 👨‍👩‍👧). Avoid smiley faces, hearts and hand gestures. Aim for 6 to 12 emojis in a Facebook post.
+- Use line breaks the way travel agents do on Facebook. Use real newline characters, and a blank line between blocks:
+  1. A short hook line that opens and ends with an emoji, for example "🌴☀️ Lanzarote from £399pp! ☀️🌴"
+  2. One or two short sentences selling the holiday.
+  3. The key facts as a list, one per line, each line starting with a matching emoji instead of a bullet, for example "✈️ Flights from Manchester", "🏨 4★ all inclusive", "📅 Travel May to October 2027", "⏰ Book by 31 January".
+  4. The call to action on its own lines, for example "📍 Pop into the shop" and "📞 ${phone}" (or "💬 Send us a message").
+  5. "T&Cs apply." on the last line.
+- Facebook caption: 60 to 120 words, in that layout.
+- Instagram caption: under 60 words, the same hook line, then 2 to 4 short emoji lines with the key facts, then "📍 Pop in or message us to book" and "T&Cs apply.". No hashtags in the caption itself. Put 5 to 8 relevant hashtags in "hashtags", without the # sign, always including "offer" and the destination.
 - Don't mention commission, the consortium, or that the offer came from a trade pack.`;
 }
 

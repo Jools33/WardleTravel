@@ -137,6 +137,7 @@ async function handleExtract(request, env, ctx) {
         pack: file.name,
         created,
         status: "draft",
+        suggested_background: o.background ?? null,
         on_site: false,
       }));
       const offers = await loadOffers(env);

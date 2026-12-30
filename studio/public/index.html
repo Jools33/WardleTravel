@@ -79,8 +79,15 @@
     <article class="card offer">
       <div class="offer-media">
         <img class="preview" alt="Post image preview">
+        <div class="media-actions">
+          <button class="btn primary small" data-action="preview">Preview on Facebook and Instagram</button>
+        </div>
         <label>Background photo</label>
-        <select class="bg-select"></select>
+        <button type="button" class="bg-current" data-action="pick-photo">
+          <img class="bg-thumb" alt="">
+          <span class="bg-name"></span>
+          <span class="bg-change">Change</span>
+        </button>
         <div class="media-actions">
           <label class="btn small">Change photo<input type="file" accept="image/*" class="photo-input" hidden></label>
           <button class="btn small" data-action="no-photo" hidden>Remove my photo</button>
@@ -98,9 +105,9 @@
           <div><label>Travel</label><input data-field="travel_dates"></div>
         </div>
         <label>Facebook post</label>
-        <textarea rows="6" data-field="facebook_caption"></textarea>
+        <textarea rows="12" data-field="facebook_caption"></textarea>
         <label>Instagram caption</label>
-        <textarea rows="3" data-field="instagram_caption"></textarea>
+        <textarea rows="8" data-field="instagram_caption"></textarea>
         <label>Hashtags</label>
         <input data-field="hashtags">
         <div class="copy-row">
@@ -121,6 +128,31 @@
       </div>
     </article>
   </template>
+
+  <div id="picker" class="overlay" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <div class="sheet-head">
+        <h2 id="picker-title">Choose a background photo</h2>
+        <button class="close" data-close aria-label="Close">✕</button>
+      </div>
+      <input type="search" id="picker-search" placeholder="Search, for example Italy, cruise or ski">
+      <div id="picker-grid" class="thumb-grid"></div>
+    </div>
+  </div>
+
+  <div id="post-preview" class="overlay" hidden>
+    <div class="sheet narrow-sheet" role="dialog" aria-modal="true" aria-label="Post preview">
+      <div class="sheet-head">
+        <div class="tabs mini">
+          <button data-network="facebook" class="active">Facebook</button>
+          <button data-network="instagram">Instagram</button>
+        </div>
+        <button class="close" data-close aria-label="Close">✕</button>
+      </div>
+      <div id="preview-body"></div>
+      <p class="muted small center">A close guide to how the post will look. Facebook and Instagram may trim or lay it out slightly differently.</p>
+    </div>
+  </div>
 
   <div id="toast" class="toast" hidden></div>
   <script src="app.js" type="module"></script>

@@ -53,3 +53,11 @@ test("photo library schema keeps enum values and their type in step", async () =
   }
   assert.ok(bg.anyOf.some((o) => o.type === "null"));
 });
+
+test("every library photo has a thumbnail", async () => {
+  const fs = await import("node:fs");
+  const lib = JSON.parse(fs.readFileSync(new URL("../../images/library/library.json", import.meta.url)));
+  for (const img of lib.images) {
+    assert.ok(fs.existsSync(new URL(`../../images/library/thumbs/${img.file}`, import.meta.url)), `missing thumbs/${img.file}`);
+  }
+});

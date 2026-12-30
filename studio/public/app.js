@@ -294,21 +294,7 @@ function offerCard(offer) {
     });
   });
 
-  const select = $(".bg-select", card);
-  select.innerHTML =
-    `<option value="">Plain red design</option>` +
-    state.library.map((img) => `<option value="${esc(img.file)}">${esc(img.title)}</option>`).join("");
-  select.value = offer.background || "";
-  select.addEventListener("change", async () => {
-    const o = get();
-    o.background = select.value || null;
-    refreshPreview(card, o);
-    try {
-      await putOffer(o.id, { background: o.background });
-    } catch (err) {
-      toast(err.message);
-    }
-  });
+  setPhotoLabel(card, offer);
 
   $(".photo-input", card).addEventListener("change", async (e) => {
     const file = e.target.files[0];
@@ -333,6 +319,19 @@ function offerCard(offer) {
     if (!action) return;
     const o = get();
     const statusEl = $(".status", card);
+    if (action === "pick-photo") {
+      return openPicker(o, async (file) => {
+        o.background = file;
+        setPhotoLabel(card, o);
+        refreshPreview(card, o);
+        try {
+          await putOffer(o.id, { background: o.background });
+        } catch (err) {
+          toast(err.message);
+        }
+      });
+    }
+    if (action === "preview") return openPreview(o, $(".preview", card).src);
     if (action === "copy-fb") return copy(o.facebook_caption);
     if (action === "copy-ig") return copy(`${o.instagram_caption}\n\n${hashtagText(o.hashtags)}`);
     if (action === "no-photo") {
@@ -394,6 +393,145 @@ function renderBanners() {
   if (!c.facebook) notes.push("Facebook isn't connected yet. You can still copy each post and save its image, then post it in Meta Business Suite and tap “I posted it myself”.");
   if (!c.sites) notes.push("The websites aren't connected yet, so offers won't appear there.");
   $("#banners").innerHTML = notes.map((n) => `<p class="banner">${esc(n)}</p>`).join("");
+}
+
+// ---------- Photo picker ----------
+
+const thumbUrl = (file) => "/library/thumbs/" + encodeURIComponent(file);
+const fullUrl = (file) => "/library/" + encodeURIComponent(file);
+// Fall back to the full photo if a thumbnail is missing.
+const thumbImg = (file, alt = "") =>
+  `<img src="${thumbUrl(file)}" alt="${esc(alt)}" loading="lazy" onerror="this.onerror=null;this.src='${fullUrl(file)}'">`;
+
+function setPhotoLabel(card, offer) {
+  const img = state.library.find((i) => i.file === offer.background);
+  const thumb = $(".bg-thumb", card);
+  thumb.hidden = !img;
+  if (img) {
+    thumb.onerror = () => { thumb.onerror = null; thumb.src = fullUrl(img.file); };
+    thumb.src = thumbUrl(img.file);
+  }
+  $(".bg-name", card).textContent = img ? img.title : "Plain red design";
+}
+
+function openOverlay(el) {
+  el.hidden = false;
+  document.body.classList.add("locked");
+}
+function closeOverlay(el) {
+  el.hidden = true;
+  if (!$$(".overlay").some((o) => !o.hidden)) document.body.classList.remove("locked");
+}
+$$(".overlay").forEach((el) => {
+  el.addEventListener("click", (e) => {
+    if (e.target === el || e.target.closest("[data-close]")) closeOverlay(el);
+  });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $$(".overlay").forEach((el) => !el.hidden && closeOverlay(el));
+});
+
+function openPicker(offer, onPick) {
+  const overlay = $("#picker");
+  const search = $("#picker-search");
+  const grid = $("#picker-grid");
+  const suggested = offer.suggested_background ?? offer.background;
+  const draw = () => {
+    const q = search.value.trim().toLowerCase();
+    const words = q.split(/\s+/).filter(Boolean);
+    const matches = state.library.filter((img) => {
+      const hay = (img.title + " " + img.tags.join(" ") + " " + img.file).toLowerCase();
+      return words.every((w) => hay.includes(w));
+    });
+    // Suggested photo first, then the rest.
+    matches.sort((a, b) => (b.file === suggested) - (a.file === suggested));
+    const tile = (file, label, inner, badge) => `
+      <button type="button" class="thumb${(offer.background || "") === file ? " selected" : ""}" data-file="${esc(file)}">
+        ${inner}${badge ? `<span class="badge">${badge}</span>` : ""}
+        <span class="thumb-label">${esc(label)}</span>
+      </button>`;
+    grid.innerHTML =
+      (q ? "" : tile("", "Plain red design", `<span class="plain-tile">W</span>`, !suggested ? "Suggested" : "")) +
+      matches.map((img) => tile(img.file, img.title, thumbImg(img.file, img.title), img.file === suggested ? "Suggested" : "")).join("") +
+      (matches.length ? "" : `<p class="muted">No photos match “${esc(q)}”.</p>`);
+  };
+  search.value = "";
+  search.oninput = draw;
+  grid.onclick = (e) => {
+    const t = e.target.closest(".thumb");
+    if (!t) return;
+    closeOverlay(overlay);
+    onPick(t.dataset.file || null);
+  };
+  draw();
+  openOverlay(overlay);
+  grid.scrollTop = 0;
+}
+
+// ---------- Post preview ----------
+
+const linkify = (text) =>
+  String(text || "")
+    .split(/(#[\p{L}\p{N}_]+)/u)
+    .map((part, i) => (i % 2 ? `<span class="tag">${esc(part)}</span>` : esc(part)))
+    .join("");
+
+function captionBlock(text, lines, network) {
+  const all = String(text || "").split("\n");
+  const long = all.length > lines || text.length > (network === "instagram" ? 125 : 480);
+  if (!long) return `<div class="cap">${linkify(text)}</div>`;
+  let short = all.slice(0, lines).join("\n");
+  if (network === "instagram") short = short.slice(0, 125).replace(/\s+\S*$/, "");
+  else if (short.length > 480) short = short.slice(0, 480).replace(/\s+\S*$/, "");
+  return `<div class="cap" data-full="${esc(text)}">${linkify(short)}… <button class="more">${network === "instagram" ? "more" : "See more"}</button></div>`;
+}
+
+function openPreview(offer, imageSrc) {
+  const overlay = $("#post-preview");
+  const body = $("#preview-body");
+  const name = state.status?.shop_name || "Wardle Travel";
+  const handle = name.toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const draw = (network) => {
+    $$("[data-network]", overlay).forEach((b) => b.classList.toggle("active", b.dataset.network === network));
+    if (network === "facebook") {
+      body.innerHTML = `
+        <div class="mock fb">
+          <div class="mock-head">
+            <span class="avatar">W</span>
+            <div><strong>${esc(name)}</strong><span class="muted small">Just now · 🌐</span></div>
+            <span class="dots">···</span>
+          </div>
+          ${captionBlock(offer.facebook_caption, 5, "facebook")}
+          <img class="mock-img" src="${imageSrc}" alt="">
+          <div class="mock-stats muted small"><span>👍 0</span><span>0 comments</span></div>
+          <div class="mock-actions"><span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div>
+        </div>`;
+    } else {
+      const cap = `${offer.instagram_caption || ""}\n\n${hashtagText(offer.hashtags)}`.trim();
+      body.innerHTML = `
+        <div class="mock ig">
+          <div class="mock-head">
+            <span class="avatar ring">W</span>
+            <div><strong>${esc(handle)}</strong></div>
+            <span class="dots">···</span>
+          </div>
+          <img class="mock-img" src="${imageSrc}" alt="">
+          <div class="ig-icons"><span>♡</span><span>💬</span><span>➤</span><span class="save">🔖</span></div>
+          <div class="ig-cap"><strong>${esc(handle)}</strong> ${captionBlock(cap, 2, "instagram")}</div>
+          <p class="muted small">Just now</p>
+        </div>`;
+    }
+  };
+  $$("[data-network]", overlay).forEach((b) => (b.onclick = () => draw(b.dataset.network)));
+  body.onclick = (e) => {
+    const more = e.target.closest(".more");
+    if (more) {
+      const cap = more.closest(".cap");
+      cap.innerHTML = linkify(cap.dataset.full);
+    }
+  };
+  draw("facebook");
+  openOverlay(overlay);
 }
 
 // ---------- Upload ----------
