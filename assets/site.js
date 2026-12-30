@@ -3,26 +3,26 @@
 
 // ---------- Business details ----------
 
-// Real branch details, taken from the business's public directory listings
-// (Yell, find-open, travel-agents.info) on 30 Dec 2026. Opening hours differ
-// between listings, so they are shown with a "call ahead" note until confirmed.
+// Real branch details. Address and phone from the public directory listings;
+// opening hours confirmed by the owner on 30 Dec 2026.
 const BUSINESS = {
   name: "Wardle Travel",
   branch: {
     name: "Wardle Travel Cheadle",
     address: ["6 Cheadle Shopping Centre", "Cheadle, Stoke-on-Trent", "ST10 1UT"],
     phone: "01538 755554",
-    email: "", // no public email yet; the enquiry form is used instead
+    email: "", // add a public email here once there is one
     hours: [
       ["Monday", "10:00 – 16:00"],
       ["Tuesday", "10:00 – 16:00"],
-      ["Wednesday", "10:00 – 16:00"],
+      ["Wednesday", "Closed"],
       ["Thursday", "10:00 – 16:00"],
       ["Friday", "10:00 – 16:00"],
       ["Saturday", "10:00 – 16:00"],
       ["Sunday", "Closed"],
     ],
-    hoursNote: "Hours can change over bank holidays, so please call ahead before visiting.",
+    hoursSummary: "Mon, Tue, Thu, Fri and Sat 10:00 – 16:00",
+    hoursNote: "",
   },
 };
 
@@ -99,7 +99,7 @@ const COMPASS_SVG =
 function logoHtml() {
   return `
     <span class="logo-mark" aria-hidden="true">${COMPASS_SVG}</span>
-    <span class="logo-text"><strong>Wardle Travel</strong><span>Family-run travel agents since 1984</span></span>`;
+    <span class="logo-text"><strong>Wardle Travel</strong><span>Independent travel agents</span></span>`;
 }
 
 const NAV = [
@@ -116,7 +116,7 @@ function renderHeader() {
   ).join("");
 
   document.getElementById("site-header").innerHTML = `
-    <div class="demo-banner">Demo site · booking, prices and reviews are placeholders</div>
+    <div class="demo-banner">Preview site · not yet public</div>
     <div class="topbar">
       <div class="container">
         <span class="topbar-links">
@@ -132,7 +132,7 @@ function renderHeader() {
         <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
         <nav class="nav" id="nav">
           ${links}
-          <a href="index.html#book" class="btn btn-primary">Book online</a>
+          <a href="${tel(b.phone)}" class="btn btn-primary">Call ${b.phone}</a>
         </nav>
       </div>
     </header>`;
@@ -155,24 +155,20 @@ function renderFooter() {
         <div class="footer-grid">
           <div>
             <a href="index.html" class="logo">${logoHtml()}</a>
-            <p>Your local, family-run independent travel agency in Cheadle, helping Staffordshire get away since 1984.</p>
-            <div class="trust-row"><span>ABTA</span><span>ATOL</span></div>
+            <p>Your local independent travel agency in Cheadle Shopping Centre.</p>
             ${socialHtml()}
           </div>
           <div>
             <h4>Wardle Travel</h4>
             <ul>
-              <li><a href="index.html#book">Book online</a></li>
+              <li><a href="index.html">Home</a></li>
               <li><a href="about.html">About us</a></li>
               <li><a href="contact.html">Contact us</a></li>
             </ul>
           </div>
           <div>
-            <h4>Policies</h4>
+            <h4>Before you travel</h4>
             <ul>
-              <li><a href="#" data-placeholder="Terms &amp; conditions to be added.">Terms &amp; conditions</a></li>
-              <li><a href="#" data-placeholder="Privacy policy to be added.">Privacy policy</a></li>
-              <li><a href="#" data-placeholder="Cookies policy to be added.">Cookies policy</a></li>
               <li><a href="https://www.gov.uk/foreign-travel-advice" target="_blank" rel="noopener">Foreign travel advice</a></li>
               <li><a href="https://travelaware.campaign.gov.uk/" target="_blank" rel="noopener">Travel Aware</a></li>
             </ul>
@@ -182,13 +178,13 @@ function renderFooter() {
             <ul>
               <li>${b.address.join("<br>")}</li>
               <li><a href="${tel(b.phone)}">${b.phone}</a></li>
-              ${b.email ? `<li><a href="mailto:${b.email}">${b.email}</a></li>` : '<li><a href="contact.html#enquiry">Send us a message</a></li>'}
+              ${b.email ? `<li><a href="mailto:${b.email}">${b.email}</a></li>` : ""}
+              <li>${b.hoursSummary}</li>
             </ul>
           </div>
         </div>
         <div class="footer-legal">
-          <p><strong style="color:#e2e8f0">Book with confidence.</strong> Placeholder text: ABTA membership number, ATOL details and the ABTA Code of Conduct and arbitration information will go here once confirmed.</p>
-          <p>© ${year} Wardle Travel, ${b.address.join(", ")}. Demo website for review. Company number: to be confirmed.</p>
+          <p>© ${year} Wardle Travel, ${b.address.join(", ")}.</p>
         </div>
       </div>
     </footer>
@@ -281,6 +277,11 @@ function wireChildAges() {
 const PIN_SVG =
   '<svg class="pin" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 
+const PHONE_SVG =
+  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 16.5v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.5 5.2 2 2 0 0 1 4.5 3h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.4 10.9a16 16 0 0 0 4.7 4.7l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>';
+const CLOCK_SVG =
+  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
 function renderBranch() {
   const b = BUSINESS.branch;
   document.querySelectorAll("[data-branch]").forEach((el) => {
@@ -308,6 +309,27 @@ function renderBranch() {
   });
   document.querySelectorAll("[data-map]").forEach((el) => {
     el.innerHTML = `<iframe title="Map showing ${b.name}" src="${mapEmbedUrl(b.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
+  });
+  document.querySelectorAll("[data-contact-options]").forEach((el) => {
+    el.innerHTML = `
+      <a class="contact-option" href="${tel(b.phone)}">
+        <span class="icon">${PHONE_SVG}</span>
+        <strong>Call us</strong>
+        <span class="text">Speak to the team on <b>${b.phone}</b></span>
+        <span class="go">${b.phone}</span>
+      </a>
+      <a class="contact-option" href="${directionsUrl(b.address)}" target="_blank" rel="noopener">
+        <span class="icon">${PIN_SVG}</span>
+        <strong>Visit the shop</strong>
+        <span class="text">${b.address.join(", ")}</span>
+        <span class="go">Get directions</span>
+      </a>
+      <a class="contact-option" href="contact.html">
+        <span class="icon">${CLOCK_SVG}</span>
+        <strong>Opening hours</strong>
+        <span class="text">${b.hoursSummary}. Closed Wednesday and Sunday.</span>
+        <span class="go">See all hours</span>
+      </a>`;
   });
   document.querySelectorAll("[data-phone]").forEach((el) => {
     el.textContent = b.phone;

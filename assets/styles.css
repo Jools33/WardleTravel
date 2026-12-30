@@ -1262,3 +1262,23 @@ details p { margin: 0.75rem 0 0; color: var(--slate-500); font-size: 0.95rem; }
 .dest-long { grid-column: span 2; }
 .dest-tile::before { background: linear-gradient(180deg, transparent 30%, rgb(40 14 16 / 0.88)); }
 .dest-text { text-shadow: 0 1px 8px rgb(0 0 0 / 0.45); }
+
+/* Contact-first options under the home hero */
+.contact-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; max-width: 1040px; margin: 0 auto 1rem; }
+.contact-option {
+  display: flex; flex-direction: column; gap: 0.35rem; color: var(--slate-700);
+  background: #fff; border: 1px solid var(--warm-200); border-radius: var(--radius-3xl); padding: 1.5rem;
+  box-shadow: var(--shadow-lg); transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.contact-option:hover { transform: translateY(-3px); border-color: var(--brand-200); color: var(--slate-700); }
+.contact-option .icon { width: 3rem; height: 3rem; border-radius: 1rem; display: grid; place-items: center; background: var(--brand-50); color: var(--brand-600); margin-bottom: 0.4rem; }
+.contact-option strong { color: var(--slate-800); font-size: 1.1rem; }
+.contact-option .text { font-size: 0.9rem; color: var(--slate-500); flex: 1; }
+.contact-option .text b { color: var(--slate-800); }
+.contact-option .go { font-weight: 700; color: var(--brand-600); font-size: 0.9rem; margin-top: 0.4rem; }
+@media (max-width: 800px) {
+  .contact-options { grid-template-columns: 1fr; gap: 0.75rem; }
+  .contact-option { padding: 1.1rem; display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; border-radius: var(--radius-2xl); }
+  .contact-option .icon { grid-row: span 3; margin: 0; }
+}
+.hero-tall + .booking-wrap { margin-bottom: 1rem; }
