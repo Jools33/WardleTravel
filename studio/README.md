@@ -6,7 +6,7 @@ A small web app for turning supplier offer PDFs into social media posts.
 2. Claude (Sonnet 5.6 by default) reads it, keeps only the offers customers can use (agent incentives, commission, trade codes and expired offers are left out) and writes a Facebook post, an Instagram caption and hashtags for each one.
 3. Each offer gets a branded square image in the Wardle colours. You can swap in your own photo.
 4. Edit anything, then **Post to Facebook** (now or scheduled), or copy the text and save the image to post by hand.
-5. Posted offers appear in the "Latest offers" section of both websites, and drop off when their booking date passes.
+5. Posted offers appear in the "Latest offers" section of the website, and drop off when their booking date passes.
 
 It runs as a Cloudflare Worker (free plan). The code is in this folder and deploys from GitHub Actions when it changes on `main`.
 
@@ -27,7 +27,7 @@ Add each value below as a repository secret in GitHub (**Settings → Secrets an
 | `ANTHROPIC_API_KEY` | [Claude Console](https://platform.claude.com): add some credit under Billing, then **API keys → Create key**. |
 | `STUDIO_PASSWORD` | Any password. Kate uses this to log in. |
 | `STUDIO_SESSION_SECRET` | Any long random string (40+ characters). It signs the login cookie. |
-| `SITE_GITHUB_TOKEN` | GitHub **Settings → Developer settings → Fine-grained tokens**. Give it access to WardleTravel and WardleTravelSimple only, with **Contents: Read and write**. |
+| `SITE_GITHUB_TOKEN` | GitHub **Settings → Developer settings → Fine-grained tokens**. Give it access to WardleTravel only, with **Contents: Read and write**. |
 | `SHOP_PHONE` | Optional. The shop number to use in captions. Kept as a secret so it isn't in the public code. |
 | `FB_PAGE_ID`, `FB_PAGE_TOKEN` | Optional at first, see below. Without them the studio works in copy-and-paste mode. |
 

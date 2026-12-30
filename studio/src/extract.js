@@ -98,9 +98,12 @@ Style
 function libraryText(library) {
   if (!library.length) return "There is no photo library, so set background to null.";
   return (
-    "Photo library for post backgrounds. For each offer, pick the photo that best matches its destination or type of holiday " +
-    "(for example a river cruise photo for a river cruise, a Greek island for Greece, a beach for a beach sale). " +
-    "Avoid giving several offers the same photo when another fits well. Use null only if nothing fits.\n" +
+    "Photo library for post backgrounds. Be strict: a photo must clearly show the offer's own destination or type of holiday.\n" +
+    "1. If a photo shows the exact place (city, island, country or region), use it.\n" +
+    "2. Otherwise use a photo of the same type of holiday only if it can't mislead: a river cruise ship for a river cruise, a cruise ship for an ocean cruise, ski for ski, safari for safari, a plane for a flight-only sale.\n" +
+    "3. Never use a photo of a different named place (no Italy photo for Spain, no Maldives for the Caribbean), and don't use a generic beach for a city break or tour.\n" +
+    "4. If nothing clearly fits, or the offer covers many destinations with no clear focus, use null and the plain branded design is used instead. Null is better than a loose match.\n" +
+    "Avoid giving several offers the same photo when another photo also fits strictly.\n" +
     library.map((img) => `- ${img.file}: ${img.title} (${img.tags.join(", ")})`).join("\n")
   );
 }
