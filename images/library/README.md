@@ -5,3 +5,5 @@ These are free-to-use travel photos from [Unsplash](https://unsplash.com/license
 - File names say what's in each photo, for example `santorini-village.jpg`.
 - `library.json` lists every photo with a short description, tags and its source link. The Offer Studio uses the tags to pick a matching background for each post, so add new photos there too.
 - Photos are 1600×1067 JPEGs.
+
+`thumbs/` holds a small copy (360px wide) of every photo, used by the studio's photo picker. When you add a photo, add its thumbnail with the same file name (a test checks this).
