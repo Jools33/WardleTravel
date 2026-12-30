@@ -699,31 +699,62 @@ const linkTo = (u, text) => {
 
 const list = (items) => (items && items.length ? `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "");
 
-const KIND = { independent: "Independent", chain: "High street chain", homeworker: "Home-based agent", online: "Online" };
+const KIND = { independent: "Independent shop", chain: "Chain branch", homeworker: "Home-based agent", online: "Online" };
+const num = (n) => (typeof n === "number" ? n.toLocaleString("en-GB") : "");
+const row = (label, value) => (value ? `<p class="small"><strong>${esc(label)}:</strong> ${value}</p>` : "");
 
 function competitorCard(c) {
   const facts = [
-    c.kind && KIND[c.kind] ? KIND[c.kind] : c.kind,
+    KIND[c.kind] || c.kind,
     c.town,
-    c.distance_miles != null ? `${c.distance_miles} miles` : "",
-    c.google_rating != null ? `Google ${c.google_rating}★${c.google_reviews != null ? ` (${c.google_reviews})` : ""}` : "",
+    c.distance_miles != null ? `${c.distance_miles} miles away` : "",
   ].filter(Boolean);
   const links = [linkTo(c.website, "Website"), linkTo(c.facebook, "Facebook"), linkTo(c.instagram, "Instagram")].filter(Boolean);
   const offers = (c.offers_seen || [])
     .map((o) => `<li>${esc(o.title)}${o.price ? ` <strong>${esc(o.price)}</strong>` : ""}${o.source ? ` ${linkTo(o.source, "source")}` : ""}</li>`)
     .join("");
+  const size = c.size && (c.size.estimate || c.size.branches > 1)
+    ? esc([c.size.estimate, c.size.branches > 1 ? `${c.size.branches} branches` : ""].filter(Boolean).join(", ")) +
+      (c.size.basis ? ` <span class="muted">(${esc(c.size.basis)})</span>` : "")
+    : "";
+  const so = c.social || {};
+  const social = [
+    so.facebook_followers != null ? `Facebook ${num(so.facebook_followers)} followers` : "",
+    so.instagram_followers != null ? `Instagram ${num(so.instagram_followers)} followers` : "",
+    so.posts_per_month != null ? `about ${num(so.posts_per_month)} posts a month` : "",
+    so.last_post || c.last_social_post ? `last post ${prettyDate(so.last_post || c.last_social_post)}` : "",
+  ].filter(Boolean).map(esc).join(" · ") + (so.topics ? `. ${esc(so.topics)}` : "");
+  const reviews = c.google_rating != null ? `${esc(c.google_rating)}★${c.google_reviews != null ? ` from ${esc(num(c.google_reviews))} reviews` : ""}` : "";
+  const ids = [c.abta ? `ABTA ${c.abta}` : "", c.atol ? `ATOL ${c.atol}` : ""].filter(Boolean).join(" · ");
   return `<article class="card competitor">
     <h3>${esc(c.name)}</h3>
     <p class="muted small">${facts.map(esc).join(" · ")}</p>
     ${c.address || c.phone ? `<p class="small">${esc([c.address, c.phone].filter(Boolean).join(" · "))}</p>` : ""}
     ${links.length ? `<p class="small links">${links.join(" · ")}</p>` : ""}
-    ${c.specialities?.length ? `<p class="small"><strong>Known for:</strong> ${esc(c.specialities.join(", "))}</p>` : ""}
-    ${c.last_social_post ? `<p class="small"><strong>Last social post seen:</strong> ${esc(prettyDate(c.last_social_post))}</p>` : ""}
+    ${row("Network", esc(c.network || "") + (ids ? ` <span class="muted">(${esc(ids)})</span>` : ""))}
+    ${row("Size", size)}
+    ${row("Social media", social)}
+    ${row("Reviews", reviews)}
+    ${row("Website", esc(c.website_note || ""))}
+    ${row("Known for", esc((c.specialities || []).filter(Boolean).join(", ")))}
     ${offers ? `<p class="small"><strong>Offers seen</strong></p><ul class="small">${offers}</ul>` : ""}
-    ${c.what_they_do_well ? `<p class="small"><strong>Doing well:</strong> ${esc(c.what_they_do_well)}</p>` : ""}
-    ${c.gaps ? `<p class="small"><strong>Where Wardle can stand out:</strong> ${esc(c.gaps)}</p>` : ""}
+    ${row("Also", esc(c.other || ""))}
+    ${row("Doing well", esc(c.what_they_do_well || ""))}
+    ${row("Where Wardle can stand out", esc(c.gaps || ""))}
     ${c.sources?.length ? `<details><summary class="small">Sources</summary><ul>${c.sources.map((u) => `<li>${linkTo(u)}</li>`).join("")}</ul></details>` : ""}
   </article>`;
+}
+
+const VERDICT = { saturated: "Saturated", busy: "Busy", "under-served": "Under-served" };
+
+function areasTable(areas) {
+  if (!areas?.length) return "";
+  const order = { saturated: 0, busy: 1, "under-served": 2 };
+  const rows = [...areas]
+    .sort((a, b) => (order[a.verdict] ?? 3) - (order[b.verdict] ?? 3) || (b.competitors || 0) - (a.competitors || 0))
+    .map((a) => `<tr><td>${esc(a.town)}</td><td class="n">${esc(a.competitors ?? "")}</td><td><span class="verdict ${esc(a.verdict || "")}">${esc(VERDICT[a.verdict] || a.verdict || "")}</span></td><td>${esc(a.note || "")}</td></tr>`)
+    .join("");
+  return `<div class="card"><h3>Where the competition is</h3><div class="table-wrap"><table class="areas"><thead><tr><th>Town</th><th class="n">Agents</th><th>Verdict</th><th>Note</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
 }
 
 export function renderCompetitorReport(report) {
@@ -731,10 +762,104 @@ export function renderCompetitorReport(report) {
   return `
     ${report.summary ? `<div class="card"><h3>Summary</h3><p>${esc(report.summary)}</p></div>` : ""}
     ${report.takeaways?.length ? `<div class="card"><h3>Ideas for Wardle Travel</h3>${list(report.takeaways)}</div>` : ""}
+    ${areasTable(report.areas)}
     ${report.changes?.length ? `<div class="card"><h3>What changed since last time</h3>${list(report.changes)}</div>` : ""}
     <div class="competitor-list">${comps.map(competitorCard).join("")}</div>
     ${report.sources_note ? `<p class="muted small">${esc(report.sources_note)}</p>` : ""}`;
 }
+
+// ---------- Competitor map (Leaflet, served from /vendor) ----------
+
+const HOME = { lat: 52.987386, lng: -1.988561 };
+const MILE = 1609.344;
+const mapState = { map: null, layer: null, report: null };
+
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(window.L);
+  loadLeaflet.p ||= new Promise((resolve, reject) => {
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = "/vendor/leaflet/leaflet.css";
+    document.head.append(css);
+    const js = document.createElement("script");
+    js.src = "/vendor/leaflet/leaflet.js";
+    js.onload = () => resolve(window.L);
+    js.onerror = () => reject(new Error("The map couldn't load."));
+    document.head.append(js);
+  });
+  return loadLeaflet.p;
+}
+
+const STYLE = {
+  chain: { color: "#5c1f22", fillColor: "#5c1f22" },
+  independent: { color: "#c7383c", fillColor: "#c7383c" },
+  online: { color: "#c7383c", fillColor: "#c7383c" },
+  homeworker: { color: "#8a5a00", fillColor: "#d9a441", dashArray: "4 4" },
+};
+
+function drawMap() {
+  const { map, report } = mapState;
+  if (!map || !report) return;
+  const L = window.L;
+  const radius = Number($("#comp-radius").value) * MILE;
+  const withHome = $("#comp-homeworkers").checked;
+  mapState.layer?.remove();
+  const layer = L.layerGroup().addTo(map);
+  mapState.layer = layer;
+  const home = report.home?.lat != null ? report.home : HOME;
+  const ring = L.circle([home.lat, home.lng], { radius: (report.home?.radius_miles || 15) * MILE, color: "#ff5a5f", weight: 2, dashArray: "8 6", fill: false, interactive: false }).addTo(layer);
+  if (!mapState.fitted) {
+    map.fitBounds(ring.getBounds(), { padding: [4, 4] });
+    mapState.fitted = true;
+  }
+  const comps = (report.competitors || []).filter((c) => typeof c.lat === "number" && typeof c.lng === "number" && (withHome || c.kind !== "homeworker"));
+  for (const c of comps) {
+    const st = STYLE[c.kind] || STYLE.independent;
+    L.circle([c.lat, c.lng], { radius, weight: 1, opacity: 0.5, fillOpacity: 0.13, interactive: false, ...st }).addTo(layer);
+  }
+  for (const c of comps) {
+    const st = STYLE[c.kind] || STYLE.independent;
+    const dot = L.circleMarker([c.lat, c.lng], { radius: 6, weight: 2, color: "#fff", fillColor: st.color, fillOpacity: 1 }).addTo(layer);
+    const bits = [KIND[c.kind] || c.kind, c.network, c.size?.estimate, c.distance_miles != null ? `${c.distance_miles} miles` : ""].filter(Boolean);
+    dot.bindPopup(`<strong>${esc(c.name)}</strong><br>${esc(c.town || "")}<br><span class="small">${bits.map(esc).join(" · ")}</span>${c.location_precision === "town" ? '<br><em class="small">Placed at the town centre</em>' : ""}`);
+    dot.bindTooltip(esc(c.name));
+  }
+  L.circleMarker([home.lat, home.lng], { radius: 9, weight: 3, color: "#fff", fillColor: "#ff5a5f", fillOpacity: 1 })
+    .bindPopup("<strong>Wardle Travel</strong><br>Cheadle Shopping Centre")
+    .addTo(layer);
+}
+
+async function showMap(report) {
+  const card = $("#comp-map-card");
+  if (!(report.competitors || []).some((c) => typeof c.lat === "number")) {
+    card.hidden = true;
+    return;
+  }
+  card.hidden = false;
+  try {
+    const L = await loadLeaflet();
+    if (!mapState.map) {
+      mapState.map = L.map("comp-map", { scrollWheelZoom: false }).setView([HOME.lat, HOME.lng], 10);
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).addTo(mapState.map);
+    }
+    mapState.report = report;
+    drawMap();
+    setTimeout(() => {
+      mapState.map.invalidateSize();
+      mapState.fitted = false;
+      drawMap();
+    }, 50);
+  } catch (err) {
+    card.hidden = true;
+    toast(err.message);
+  }
+}
+
+$("#comp-radius").addEventListener("change", drawMap);
+$("#comp-homeworkers").addEventListener("change", drawMap);
 
 async function loadCompetitors(month) {
   const empty = $("#comp-empty");
@@ -762,6 +887,7 @@ async function loadCompetitors(month) {
     const when = report.generated_at ? new Date(report.generated_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
     $("#comp-meta").textContent = `${(report.competitors || []).length} competitors${report.area ? ` · ${report.area}` : ""}${when ? ` · checked ${when}` : ""}. Facts come from public listings and may be out of date.`;
     out.innerHTML = renderCompetitorReport(report);
+    showMap(report);
   } catch (err) {
     out.innerHTML = "";
     empty.textContent = err.message;

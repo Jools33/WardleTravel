@@ -83,6 +83,25 @@
           <select id="comp-month" aria-label="Report month" hidden></select>
         </div>
         <p class="muted" id="comp-empty" hidden></p>
+        <div class="card map-card" id="comp-map-card" hidden>
+          <div class="map-controls">
+            <label for="comp-radius">Catchment round each competitor</label>
+            <select id="comp-radius">
+              <option value="2">2 miles</option>
+              <option value="3" selected>3 miles</option>
+              <option value="5">5 miles</option>
+            </select>
+            <label class="check"><input type="checkbox" id="comp-homeworkers" checked> Include home-based agents</label>
+          </div>
+          <div id="comp-map" class="comp-map" role="img" aria-label="Map of local competitors with a catchment circle round each one"></div>
+          <p class="legend small">
+            <span><i class="key home"></i>Wardle Travel</span>
+            <span><i class="key shop"></i>Shop</span>
+            <span><i class="key chain"></i>Chain branch</span>
+            <span><i class="key homeworker"></i>Home-based (town only)</span>
+          </p>
+          <p class="muted small">Where circles overlap the colour gets darker, so the darkest patches are the busiest areas. The dashed ring is 15 miles from the shop.</p>
+        </div>
         <div id="comp-report"></div>
       </div>
     </section>
