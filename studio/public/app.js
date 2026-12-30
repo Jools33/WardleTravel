@@ -61,6 +61,7 @@ function showTab(name) {
 // ---------- Post image ----------
 
 const W = 1080;
+const DEFAULT_FOOTER = "Pop in or call us to book  ·  T&Cs apply";
 const BRAND = { red: "#c7383c", coral: "#ff5a5f", deep: "#5c1f22", blush: "#ffe1e2", peach: "#ffe8dc" };
 
 function wrapLines(ctx, text, maxWidth, maxLines) {
@@ -147,7 +148,7 @@ export async function drawOfferImage(offer, photo) {
   ctx.font = font(600, 34);
   ctx.fillStyle = "rgba(255,255,255,0.92)";
   ctx.textAlign = "right";
-  ctx.fillText(String(offer.supplier || "").toUpperCase(), W - 64, 100);
+  ctx.fillText(String(offer.supplier || "").toUpperCase(), W - 64, 100, W - 128 - bw - 24);
   ctx.textAlign = "left";
 
   // Headline, from the bottom up
@@ -155,7 +156,7 @@ export async function drawOfferImage(offer, photo) {
   ctx.textBaseline = "alphabetic";
   ctx.font = font(500, 30);
   ctx.fillStyle = "rgba(255,255,255,0.85)";
-  ctx.fillText("Pop in or call us to book  ·  T&Cs apply", 64, y);
+  ctx.fillText(offer.image_footer ?? DEFAULT_FOOTER, 64, y, W - 128);
   y -= 64;
 
   if (offer.book_by) {
@@ -290,11 +291,11 @@ function offerCard(offer) {
 
   $$("[data-field]", card).forEach((el) => {
     const key = el.dataset.field;
-    el.value = key === "hashtags" ? hashtagText(offer.hashtags) : offer[key] ?? "";
+    el.value = key === "hashtags" ? hashtagText(offer.hashtags) : key === "image_footer" ? offer[key] ?? DEFAULT_FOOTER : offer[key] ?? "";
     el.addEventListener("input", () => {
       const o = get();
-      o[key] = key === "hashtags" ? parseTags(el.value) : el.value || null;
-      if (["headline", "price_from", "book_by"].includes(key)) {
+      o[key] = key === "hashtags" ? parseTags(el.value) : key === "image_footer" ? el.value : el.value || null;
+      if (["headline", "price_from", "book_by", "supplier", "image_footer"].includes(key)) {
         clearTimeout(el.t);
         el.t = setTimeout(() => refreshPreview(card, o), 300);
       }
@@ -631,7 +632,7 @@ async function readPack(file) {
       if (msg.type === "progress") {
         const m = Math.floor(msg.seconds / 60);
         const s = String(msg.seconds % 60).padStart(2, "0");
-        $("#progress-text").textContent = `Reading the pack… ${m}:${s}`;
+        $("#progress-text").textContent = `${msg.note || "Reading the pack…"} ${m}:${s}`;
       } else if (msg.type === "error") throw new Error(msg.error);
       else if (msg.type === "done") return msg;
     }
@@ -656,6 +657,7 @@ function wireUpload() {
       render();
       $("#upload-result").innerHTML = `
         <p class="success"><strong>Found ${result.offers.length} offer${result.offers.length === 1 ? "" : "s"}</strong> in ${esc(result.pack_name || file.name)}. They're waiting in “To post”.</p>
+        ${result.more_offers_left_out ? `<p class="muted small">This pack had about ${result.more_offers_left_out} more good offer${result.more_offers_left_out === 1 ? "" : "s"}. The studio picked the best ${result.offers.length} to keep it manageable. To get the others, upload the pages they're on as a separate PDF.</p>` : ""}
         <details><summary>Left out ${result.excluded.length} agent-only or expired item${result.excluded.length === 1 ? "" : "s"}</summary>
           <ul>${result.excluded.map((x) => `<li><strong>${esc(x.item)}</strong>: ${esc(x.reason)}</li>`).join("")}</ul>
         </details>

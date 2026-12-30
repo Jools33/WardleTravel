@@ -56,9 +56,10 @@ export function resultSchemaFor(library) {
 const RESULT_SCHEMA = {
   type: "object",
   additionalProperties: false,
-  required: ["pack_name", "offers", "excluded"],
+  required: ["pack_name", "offers", "more_offers_left_out", "excluded"],
   properties: {
     pack_name: { type: "string" },
+    more_offers_left_out: { type: "integer", description: "How many other good customer offers were left out only because of the limit on how many to write." },
     offers: { type: "array", items: OFFER_SCHEMA },
     excluded: {
       type: "array",
@@ -123,7 +124,22 @@ function libraryText(library) {
   );
 }
 
-export async function extractOffers(env, pdfBytes, fileName, library = []) {
+// How many posts to write in one go. Big packs can hold 40+ offers, which is
+// more than one reply can fit, so we ask for the best ones and, if the reply
+// still runs out of room, try once more with a smaller limit.
+const OFFER_LIMITS = [15, 8];
+
+function limitText(limit) {
+  return (
+    `Write posts for at most ${limit} offers. If the pack has more customer-facing offers than that, choose the ${limit} best for a ` +
+    "local agency's Facebook page: the biggest or clearest savings, popular destinations and holiday types, offers that work from " +
+    "Manchester, Birmingham or East Midlands, and booking deadlines that leave time to act. Put the best first. " +
+    'Set "more_offers_left_out" to how many other good offers you left out for space (0 if none). ' +
+    'Keep "excluded" short: at most 15 entries, reasons under 10 words, and group similar items (for example "Agent incentives (6 items)").'
+  );
+}
+
+export async function extractOffers(env, pdfBytes, fileName, library = [], onRetry = () => {}) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined });
 
   const uploaded = await client.files.upload({
@@ -132,41 +148,49 @@ export async function extractOffers(env, pdfBytes, fileName, library = []) {
   });
 
   try {
-    const response = await client.beta.messages.create({
-      model: env.CLAUDE_MODEL || "claude-sonnet-5-6",
-      // Kept just under the SDK's limit for non-streaming requests. Streaming
-      // would cost more CPU time than the Workers free plan allows.
-      max_tokens: 20000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      thinking: { type: "adaptive" },
-      output_config: {
-        effort: "medium",
-        format: { type: "json_schema", schema: resultSchemaFor(library) },
-      },
-      system: systemPrompt(env),
-      messages: [
-        {
-          role: "user",
-          content: [
-            { type: "document", source: { type: "file", file_id: uploaded.id }, title: fileName || "Offer pack" },
-            { type: "text", text: libraryText(library) },
-            { type: "text", text: "Find the customer-facing offers in this pack and write the posts." },
-          ],
+    for (const [attempt, limit] of OFFER_LIMITS.entries()) {
+      const response = await client.beta.messages.create({
+        model: env.CLAUDE_MODEL || "claude-sonnet-5-6",
+        // Kept just under the SDK's limit for non-streaming requests. Streaming
+        // would cost more CPU time than the Workers free plan allows.
+        max_tokens: 20000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        thinking: { type: "adaptive" },
+        output_config: {
+          effort: "medium",
+          format: { type: "json_schema", schema: resultSchemaFor(library) },
         },
-      ],
-    });
+        system: systemPrompt(env),
+        messages: [
+          {
+            role: "user",
+            content: [
+              { type: "document", source: { type: "file", file_id: uploaded.id }, title: fileName || "Offer pack" },
+              { type: "text", text: libraryText(library) },
+              { type: "text", text: limitText(limit) },
+              { type: "text", text: "Find the customer-facing offers in this pack and write the posts." },
+            ],
+          },
+        ],
+      });
 
-    if (response.stop_reason === "max_tokens") {
-      throw new Error("This pack has more offers than fit in one go. Split the PDF into smaller parts and upload them one at a time.");
+      if (response.stop_reason === "max_tokens" && attempt < OFFER_LIMITS.length - 1) {
+        onRetry(OFFER_LIMITS[attempt + 1]);
+        continue;
+      }
+      if (response.stop_reason === "max_tokens") {
+        throw new Error("This pack is too big to read in one go, even picking just the best offers. Try uploading part of it, for example the first half of the pages.");
+      }
+      if (response.stop_reason !== "end_turn") {
+        throw new Error(`The AI stopped early (${response.stop_reason}). Try again, or try a smaller PDF.`);
+      }
+      const text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("");
+      const result = JSON.parse(text);
+      result.offers = (result.offers || []).slice(0, limit);
+      for (const o of result.offers) tidyCaptions(o);
+      return { ...result, limit, usage: response.usage, model: response.model };
     }
-    if (response.stop_reason !== "end_turn") {
-      throw new Error(`The AI stopped early (${response.stop_reason}). Try again, or try a smaller PDF.`);
-    }
-    const text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("");
-    const result = JSON.parse(text);
-    for (const o of result.offers || []) tidyCaptions(o);
-    return { ...result, usage: response.usage, model: response.model };
   } finally {
     await client.files.delete(uploaded.id).catch(() => {});
   }
