@@ -86,6 +86,8 @@ const EDITABLE = [
   "title",
   "headline",
   "price_from",
+  "price_basis",
+  "includes_flights",
   "summary",
   "book_by",
   "travel_dates",

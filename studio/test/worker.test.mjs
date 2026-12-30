@@ -45,6 +45,24 @@ test("website list keeps offers put on the site that are still live", () => {
   assert.equal(list[0].published_at, "2026-12-31");
 });
 
+test("website list carries the price basis and the flights flag", () => {
+  const [o] = siteOffers([{ id: "a", on_site: true, price_from: "from £499pp", price_basis: "per person, two sharing", includes_flights: true }], "2026-12-30");
+  assert.equal(o.price_basis, "per person, two sharing");
+  assert.equal(o.includes_flights, true);
+  const [old] = siteOffers([{ id: "b", on_site: true }], "2026-12-30");
+  assert.equal(old.price_basis, null);
+  assert.equal(old.includes_flights, false);
+});
+
+test("offer schema asks for the price basis and the flights flag", async () => {
+  const { resultSchemaFor } = await import("../src/extract.js");
+  const item = resultSchemaFor([]).properties.offers.items;
+  for (const k of ["price_basis", "includes_flights"]) {
+    assert.ok(item.required.includes(k));
+    assert.ok(item.properties[k]);
+  }
+});
+
 test("photo library schema keeps enum values and their type in step", async () => {
   const { resultSchemaFor } = await import("../src/extract.js");
   const schema = resultSchemaFor([{ file: "a.jpg", title: "A", tags: [] }]);

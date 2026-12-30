@@ -51,6 +51,8 @@ export function siteOffers(offers, today = new Date().toISOString().slice(0, 10)
       title: o.title,
       headline: o.headline,
       price_from: o.price_from,
+      price_basis: o.price_basis || null,
+      includes_flights: Boolean(o.includes_flights),
       summary: o.summary,
       book_by: o.book_by,
       travel_dates: o.travel_dates,
