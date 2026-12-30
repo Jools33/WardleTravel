@@ -61,3 +61,8 @@ test("every library photo has a thumbnail", async () => {
     assert.ok(fs.existsSync(new URL(`../../images/library/thumbs/${img.file}`, import.meta.url)), `missing thumbs/${img.file}`);
   }
 });
+
+test("captions are tidied", async () => {
+  const { tidyCaption } = await import("../src/extract.js");
+  assert.equal(tidyCaption("Hook ☀️\\n\\nSell  \n\n\n\n✈️ A\n⏰ B"), "Hook ☀️\n\nSell\n\n✈️ A\n⏰ B");
+});

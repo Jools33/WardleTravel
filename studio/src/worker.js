@@ -5,7 +5,7 @@
 // Static files (the app itself) come from ./public. Everything under /api/
 // is handled here and needs the studio password.
 
-import { extractOffers } from "./extract.js";
+import { extractOffers, rewriteCaptions } from "./extract.js";
 import { publishPhoto } from "./facebook.js";
 import { syncSites } from "./sites.js";
 
@@ -250,6 +250,17 @@ async function route(request, env, ctx) {
   if (path === "/api/sync" && method === "POST") {
     if (!configured(env).sites) return error("The websites haven't been connected yet.", 503);
     return json(await syncSites(env, await loadOffers(env)));
+  }
+
+  const r = path.match(/^\/api\/offers\/([\w-]+)\/rewrite$/);
+  if (r && method === "POST") {
+    if (!configured(env).ai) return error("The AI key isn't set up yet.", 503);
+    const offers = await loadOffers(env);
+    const offer = offers.find((o) => o.id === r[1]);
+    if (!offer) return error("Offer not found.", 404);
+    Object.assign(offer, await rewriteCaptions(env, offer), { updated: new Date().toISOString() });
+    await saveOffers(env, offers);
+    return json(offer);
   }
 
   const m = path.match(/^\/api\/offers\/([\w-]+)(\/publish)?$/);

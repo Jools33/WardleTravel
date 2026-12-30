@@ -27,6 +27,11 @@ http
       return send(res, 200, { id: "file_mock1", type: "file", filename: "x.pdf", size_bytes: body.length, mime_type: "application/pdf", created_at: new Date().toISOString() });
     if (req.method === "DELETE" && url.pathname.startsWith("/v1/files/")) return send(res, 200, { id: "file_mock1", type: "file_deleted" });
     if (req.method === "POST" && url.pathname === "/v1/messages") {
+      if (body.toString().includes("Rewrite the Facebook")) {
+        const parsed = JSON.parse(fixture).offers[0];
+        const text = JSON.stringify({ facebook_caption: parsed.facebook_caption.replace("\n\n", "\\n\n\n\n"), instagram_caption: parsed.instagram_caption, hashtags: parsed.hashtags });
+        return send(res, 200, { id: "msg_mock2", type: "message", role: "assistant", model: "claude-sonnet-5-6", content: [{ type: "text", text }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 3000, output_tokens: 400 } });
+      }
       await new Promise((r) => setTimeout(r, delay));
       return send(res, 200, {
         id: "msg_mock", type: "message", role: "assistant", model: "claude-opus-5-6",

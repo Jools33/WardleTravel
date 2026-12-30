@@ -332,6 +332,26 @@ function offerCard(offer) {
       });
     }
     if (action === "preview") return openPreview(o, $(".preview", card).src);
+    if (action === "rewrite") {
+      const btn = e.target.closest("[data-action]");
+      btn.disabled = true;
+      btn.textContent = "Rewriting…";
+      try {
+        const updated = await api(`/api/offers/${o.id}/rewrite`, { method: "POST" });
+        for (const k of ["facebook_caption", "instagram_caption", "hashtags"]) o[k] = updated[k];
+        for (const el of $$("[data-field]", card)) {
+          const key = el.dataset.field;
+          if (key in updated) el.value = key === "hashtags" ? hashtagText(o.hashtags) : o[key] ?? "";
+        }
+        toast("Rewritten");
+      } catch (err) {
+        toast(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✨ Rewrite in the new style";
+      }
+      return;
+    }
     if (action === "copy-fb") return copy(o.facebook_caption);
     if (action === "copy-ig") return copy(`${o.instagram_caption}\n\n${hashtagText(o.hashtags)}`);
     if (action === "no-photo") {
@@ -478,11 +498,11 @@ const linkify = (text) =>
 
 function captionBlock(text, lines, network) {
   const all = String(text || "").split("\n");
-  const long = all.length > lines || text.length > (network === "instagram" ? 125 : 480);
+  const long = all.length > lines || text.length > (network === "instagram" ? 125 : 250);
   if (!long) return `<div class="cap">${linkify(text)}</div>`;
   let short = all.slice(0, lines).join("\n");
   if (network === "instagram") short = short.slice(0, 125).replace(/\s+\S*$/, "");
-  else if (short.length > 480) short = short.slice(0, 480).replace(/\s+\S*$/, "");
+  else if (short.length > 250) short = short.slice(0, 250).replace(/\s+\S*$/, "");
   return `<div class="cap" data-full="${esc(text)}">${linkify(short)}… <button class="more">${network === "instagram" ? "more" : "See more"}</button></div>`;
 }
 
@@ -501,7 +521,7 @@ function openPreview(offer, imageSrc) {
             <div><strong>${esc(name)}</strong><span class="muted small">Just now · 🌐</span></div>
             <span class="dots">···</span>
           </div>
-          ${captionBlock(offer.facebook_caption, 5, "facebook")}
+          ${captionBlock(offer.facebook_caption, 4, "facebook")}
           <img class="mock-img" src="${imageSrc}" alt="">
           <div class="mock-stats muted small"><span>👍 0</span><span>0 comments</span></div>
           <div class="mock-actions"><span>👍 Like</span><span>💬 Comment</span><span>↗ Share</span></div>
