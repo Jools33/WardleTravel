@@ -22,7 +22,7 @@ Add each value below as a repository secret in GitHub (**Settings → Secrets an
 
 | Secret | Where it comes from |
 |---|---|
-| `CLOUDFLARE_API_TOKEN` | Free Cloudflare account. **My Profile → API Tokens → Create Token**, use the "Edit Cloudflare Workers" template. |
+| `CLOUDFLARE_API_TOKEN` | Free Cloudflare account. **My Profile → API Tokens → Create Token → Custom token**, with these account permissions: **Workers Scripts: Edit** and **Workers KV Storage: Edit**. |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard, **Workers & Pages** overview, right-hand side. |
 | `ANTHROPIC_API_KEY` | [Claude Console](https://platform.claude.com): add some credit under Billing, then **API keys → Create key**. |
 | `STUDIO_PASSWORD` | Any password. Kate uses this to log in. |
