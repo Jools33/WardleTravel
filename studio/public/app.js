@@ -1,0 +1,486 @@
+// Wardle Offer Studio front end. Plain JS, no build step.
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const state = { offers: [], status: null, photos: {} };
+
+// ---------- API ----------
+
+async function api(path, options = {}) {
+  const res = await fetch(path, { credentials: "same-origin", ...options });
+  if (res.status === 401 && path !== "/api/login") {
+    showLogin();
+    throw new Error("Please log in.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || `Something went wrong (${res.status}).`);
+  return data;
+}
+
+const putOffer = (id, changes) =>
+  api(`/api/offers/${id}`, { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(changes) });
+
+// ---------- UI helpers ----------
+
+function toast(text) {
+  const el = $("#toast");
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => (el.hidden = true), 2600);
+}
+
+const prettyDate = (iso) =>
+  iso ? new Date(iso + (iso.length === 10 ? "T12:00:00" : "")).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+
+const today = () => new Date().toISOString().slice(0, 10);
+const hashtagText = (tags) => (tags || []).map((t) => "#" + String(t).replace(/^#/, "").replace(/\s+/g, "")).join(" ");
+const parseTags = (text) => text.split(/[\s,]+/).map((t) => t.replace(/^#/, "")).filter(Boolean);
+
+async function copy(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast("Copied");
+  } catch {
+    prompt("Copy this text:", text);
+  }
+}
+
+function showLogin() {
+  $("#login").hidden = false;
+  $("#app").hidden = true;
+  $("#logout").hidden = true;
+}
+
+function showTab(name) {
+  $$(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+  $$("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== name));
+}
+
+// ---------- Post image ----------
+
+const W = 1080;
+const BRAND = { red: "#c7383c", coral: "#ff5a5f", deep: "#5c1f22", blush: "#ffe1e2", peach: "#ffe8dc" };
+
+function wrapLines(ctx, text, maxWidth, maxLines) {
+  const words = String(text || "").split(/\s+/).filter(Boolean);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const test = line ? line + " " + word : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else line = test;
+  }
+  if (line) lines.push(line);
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    lines[maxLines - 1] = lines[maxLines - 1].replace(/\s*\S*$/, "…");
+  }
+  return lines;
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+export async function drawOfferImage(offer, photo) {
+  await document.fonts.load("800 80px Inter").catch(() => {});
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = W;
+  const ctx = canvas.getContext("2d");
+  const font = (weight, size) => `${weight} ${size}px Inter, system-ui, sans-serif`;
+
+  if (photo) {
+    const scale = Math.max(W / photo.width, W / photo.height);
+    const w = photo.width * scale;
+    const h = photo.height * scale;
+    ctx.drawImage(photo, (W - w) / 2, (W - h) / 2, w, h);
+    const g = ctx.createLinearGradient(0, W * 0.25, 0, W);
+    g.addColorStop(0, "rgba(92,31,34,0)");
+    g.addColorStop(0.55, "rgba(92,31,34,0.75)");
+    g.addColorStop(1, "rgba(92,31,34,0.95)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, W);
+  } else {
+    const g = ctx.createLinearGradient(0, 0, W, W);
+    g.addColorStop(0, BRAND.coral);
+    g.addColorStop(1, BRAND.deep);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, W);
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.beginPath();
+    ctx.arc(W * 0.92, W * 0.1, 360, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(W * 0.05, W * 0.95, 260, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Brand pill
+  ctx.font = font(800, 34);
+  const brand = "WARDLE TRAVEL";
+  const bw = ctx.measureText(brand).width + 56;
+  roundRect(ctx, 64, 64, bw, 70, 35);
+  ctx.fillStyle = "#ffffff";
+  ctx.fill();
+  ctx.fillStyle = BRAND.red;
+  ctx.textBaseline = "middle";
+  ctx.fillText(brand, 92, 100);
+
+  // Supplier
+  ctx.font = font(600, 34);
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.textAlign = "right";
+  ctx.fillText(String(offer.supplier || "").toUpperCase(), W - 64, 100);
+  ctx.textAlign = "left";
+
+  // Headline, from the bottom up
+  let y = W - 72;
+  ctx.textBaseline = "alphabetic";
+  ctx.font = font(500, 30);
+  ctx.fillStyle = "rgba(255,255,255,0.85)";
+  ctx.fillText("Pop in or call us to book  ·  T&Cs apply", 64, y);
+  y -= 64;
+
+  if (offer.book_by) {
+    ctx.font = font(600, 38);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("Book by " + prettyDate(offer.book_by), 64, y);
+    y -= 70;
+  }
+
+  if (offer.price_from) {
+    ctx.font = font(800, 56);
+    const pw = Math.min(ctx.measureText(offer.price_from).width + 64, W - 128);
+    roundRect(ctx, 64, y - 66, pw, 92, 46);
+    ctx.fillStyle = BRAND.blush;
+    ctx.fill();
+    ctx.fillStyle = BRAND.deep;
+    ctx.textBaseline = "middle";
+    ctx.fillText(offer.price_from, 96, y - 20, pw - 64);
+    ctx.textBaseline = "alphabetic";
+    y -= 120;
+  }
+
+  ctx.font = font(800, 92);
+  ctx.fillStyle = "#ffffff";
+  const lines = wrapLines(ctx, offer.headline || offer.title, W - 128, 3);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    ctx.fillText(lines[i], 64, y);
+    y -= 104;
+  }
+
+  return canvas;
+}
+
+const canvasToBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+
+function loadImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+// ---------- Rendering ----------
+
+function render() {
+  const drafts = state.offers.filter((o) => o.status === "draft");
+  const posted = state.offers.filter((o) => o.status === "published");
+  $("#count-drafts").textContent = drafts.length;
+  $("#count-posted").textContent = posted.length;
+  $("#drafts-empty").hidden = drafts.length > 0;
+  $("#posted-empty").hidden = posted.length > 0;
+
+  const list = $("#drafts");
+  const existing = new Map($$(".offer", list).map((el) => [el.dataset.id, el]));
+  for (const [id, el] of existing) if (!drafts.find((o) => o.id === id)) el.remove();
+  for (const offer of drafts) if (!existing.has(offer.id)) list.append(offerCard(offer));
+
+  $("#posted").innerHTML = posted
+    .map((o) => {
+      const expired = o.book_by && o.book_by < today();
+      return `<div class="card posted" data-id="${o.id}">
+        <div>
+          <p class="eyebrow">${esc(o.supplier)}${o.scheduled_for ? " · scheduled for " + new Date(o.scheduled_for).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : ""}</p>
+          <strong>${esc(o.title)}</strong>
+          <p class="muted small">${o.book_by ? (expired ? "Ended " : "Book by ") + prettyDate(o.book_by) : "No end date"}${o.on_site && !expired ? " · on the website" : ""}</p>
+        </div>
+        <div class="posted-actions">
+          ${o.facebook_url ? `<a class="btn small" href="${esc(o.facebook_url)}" target="_blank" rel="noopener">View on Facebook</a>` : ""}
+          <button class="btn small" data-site="${o.on_site ? "off" : "on"}">${o.on_site ? "Remove from website" : "Show on website"}</button>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+async function refreshPreview(card, offer) {
+  const canvas = await drawOfferImage(offer, state.photos[offer.id]);
+  $(".preview", card).src = canvas.toDataURL("image/jpeg", 0.85);
+  $('[data-action="no-photo"]', card).hidden = !state.photos[offer.id];
+}
+
+function offerCard(offer) {
+  const card = $("#offer-template").content.firstElementChild.cloneNode(true);
+  card.dataset.id = offer.id;
+  const get = () => state.offers.find((o) => o.id === offer.id);
+
+  $$("[data-field-text]", card).forEach((el) => (el.textContent = offer[el.dataset.fieldText] ?? ""));
+  if (offer.checks) {
+    $(".checks", card).hidden = false;
+    $(".checks", card).textContent = "Check: " + offer.checks;
+  }
+  if (offer.book_by && offer.book_by < today()) {
+    $(".checks", card).hidden = false;
+    $(".checks", card).textContent = "This offer's booking date has passed. " + ($(".checks", card).textContent || "");
+  }
+
+  $$("[data-field]", card).forEach((el) => {
+    const key = el.dataset.field;
+    el.value = key === "hashtags" ? hashtagText(offer.hashtags) : offer[key] ?? "";
+    el.addEventListener("input", () => {
+      const o = get();
+      o[key] = key === "hashtags" ? parseTags(el.value) : el.value || null;
+      if (["headline", "price_from", "book_by"].includes(key)) {
+        clearTimeout(el.t);
+        el.t = setTimeout(() => refreshPreview(card, o), 300);
+      }
+    });
+    el.addEventListener("change", async () => {
+      const o = get();
+      try {
+        await putOffer(o.id, { [key]: o[key] });
+      } catch (err) {
+        toast(err.message);
+      }
+    });
+  });
+
+  $(".photo-input", card).addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    state.photos[offer.id] = await loadImageFile(file);
+    refreshPreview(card, get());
+  });
+
+  $(".schedule-toggle", card).addEventListener("change", (e) => {
+    const input = $(".schedule", card);
+    input.hidden = !e.target.checked;
+    $('[data-action="publish"]', card).textContent = e.target.checked ? "Schedule on Facebook" : "Post to Facebook";
+    if (e.target.checked && !input.value) {
+      const d = new Date(Date.now() + 864e5);
+      d.setHours(9, 30, 0, 0);
+      input.value = new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    }
+  });
+
+  card.addEventListener("click", async (e) => {
+    const action = e.target.closest("[data-action]")?.dataset.action;
+    if (!action) return;
+    const o = get();
+    const statusEl = $(".status", card);
+    if (action === "copy-fb") return copy(o.facebook_caption);
+    if (action === "copy-ig") return copy(`${o.instagram_caption}\n\n${hashtagText(o.hashtags)}`);
+    if (action === "no-photo") {
+      delete state.photos[o.id];
+      return refreshPreview(card, o);
+    }
+    if (action === "save-image") {
+      const blob = await canvasToBlob(await drawOfferImage(o, state.photos[o.id]));
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(o.supplier + "-" + o.headline).toLowerCase().replace(/[^a-z0-9]+/g, "-")}.jpg`;
+      a.click();
+      return;
+    }
+    if (action === "skip") {
+      if (!confirm("Skip this offer? It will be removed from the list.")) return;
+      await api(`/api/offers/${o.id}`, { method: "DELETE" });
+      state.offers = state.offers.filter((x) => x.id !== o.id);
+      return render();
+    }
+    if (action === "publish" || action === "mark-posted") {
+      const toFacebook = action === "publish";
+      if (toFacebook && !state.status.configured.facebook) {
+        return toast("Facebook isn't connected yet. Copy the text and save the image instead.");
+      }
+      const form = new FormData();
+      form.append("image", await canvasToBlob(await drawOfferImage(o, state.photos[o.id])), "offer.jpg");
+      form.append("caption", o.facebook_caption);
+      form.append("facebook", String(toFacebook));
+      form.append("site", String($(".to-site", card).checked));
+      if (toFacebook && $(".schedule-toggle", card).checked) {
+        const when = new Date($(".schedule", card).value);
+        const mins = (when - Date.now()) / 6e4;
+        if (!(mins >= 10 && mins <= 30 * 24 * 60)) return toast("Pick a time between 10 minutes and 30 days from now.");
+        form.append("schedule", when.toISOString());
+      }
+      $$("button", card).forEach((b) => (b.disabled = true));
+      statusEl.textContent = toFacebook ? "Posting to Facebook…" : "Saving…";
+      try {
+        const res = await api(`/api/offers/${o.id}/publish`, { method: "POST", body: form });
+        Object.assign(o, res.offer);
+        toast(toFacebook ? (res.offer.scheduled_for ? "Scheduled on Facebook" : "Posted to Facebook") : "Marked as posted");
+        render();
+      } catch (err) {
+        statusEl.textContent = err.message;
+        $$("button", card).forEach((b) => (b.disabled = false));
+      }
+    }
+  });
+
+  refreshPreview(card, offer);
+  return card;
+}
+
+function renderBanners() {
+  const c = state.status.configured;
+  const notes = [];
+  if (!c.ai) notes.push("The AI key isn't set up yet, so packs can't be read.");
+  if (!c.facebook) notes.push("Facebook isn't connected yet. You can still copy each post and save its image, then post it in Meta Business Suite and tap “I posted it myself”.");
+  if (!c.sites) notes.push("The websites aren't connected yet, so offers won't appear there.");
+  $("#banners").innerHTML = notes.map((n) => `<p class="banner">${esc(n)}</p>`).join("");
+}
+
+// ---------- Upload ----------
+
+async function readPack(file) {
+  const form = new FormData();
+  form.append("file", file);
+  const res = await fetch("/api/extract", { method: "POST", body: form, credentials: "same-origin" });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Upload failed (${res.status}).`);
+  }
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    let i;
+    while ((i = buffer.indexOf("\n")) >= 0) {
+      const line = buffer.slice(0, i).trim();
+      buffer = buffer.slice(i + 1);
+      if (!line) continue;
+      const msg = JSON.parse(line);
+      if (msg.type === "progress") {
+        const m = Math.floor(msg.seconds / 60);
+        const s = String(msg.seconds % 60).padStart(2, "0");
+        $("#progress-text").textContent = `Reading the pack… ${m}:${s}`;
+      } else if (msg.type === "error") throw new Error(msg.error);
+      else if (msg.type === "done") return msg;
+    }
+  }
+  throw new Error("The connection dropped before the pack was read. Please try again.");
+}
+
+function wireUpload() {
+  $("#pdf").addEventListener("change", (e) => {
+    $("#pdf-name").textContent = e.target.files[0]?.name || "Tap to choose a PDF";
+  });
+  $("#upload-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const file = $("#pdf").files[0];
+    if (!file) return;
+    $("#upload-btn").disabled = true;
+    $("#progress").hidden = false;
+    $("#upload-result").hidden = true;
+    try {
+      const result = await readPack(file);
+      state.offers = [...result.offers, ...state.offers];
+      render();
+      $("#upload-result").innerHTML = `
+        <p class="success"><strong>Found ${result.offers.length} offer${result.offers.length === 1 ? "" : "s"}</strong> in ${esc(result.pack_name || file.name)}. They're waiting in “To post”.</p>
+        <details><summary>Left out ${result.excluded.length} agent-only or expired item${result.excluded.length === 1 ? "" : "s"}</summary>
+          <ul>${result.excluded.map((x) => `<li><strong>${esc(x.item)}</strong>: ${esc(x.reason)}</li>`).join("")}</ul>
+        </details>
+        <button class="btn primary" data-goto="drafts">See the posts</button>`;
+      $("#upload-result").hidden = false;
+      $("#upload-form").reset();
+      $("#pdf-name").textContent = "Tap to choose a PDF";
+    } catch (err) {
+      $("#upload-result").innerHTML = `<p class="error">${esc(err.message)}</p>`;
+      $("#upload-result").hidden = false;
+    } finally {
+      $("#progress").hidden = true;
+      $("#upload-btn").disabled = false;
+    }
+  });
+}
+
+// ---------- Start ----------
+
+async function start() {
+  try {
+    state.status = await api("/api/status");
+  } catch {
+    return showLogin();
+  }
+  $("#login").hidden = true;
+  $("#app").hidden = false;
+  $("#logout").hidden = false;
+  renderBanners();
+  state.offers = await api("/api/offers");
+  render();
+  if (state.offers.some((o) => o.status === "draft")) showTab("drafts");
+}
+
+document.addEventListener("click", async (e) => {
+  const tab = e.target.closest("[data-tab]")?.dataset.tab || e.target.closest("[data-goto]")?.dataset.goto;
+  if (tab) showTab(tab);
+  const site = e.target.closest("[data-site]");
+  if (site) {
+    const id = site.closest("[data-id]").dataset.id;
+    site.disabled = true;
+    try {
+      const updated = await putOffer(id, { on_site: site.dataset.site === "on" });
+      Object.assign(state.offers.find((o) => o.id === id), updated);
+      render();
+    } catch (err) {
+      toast(err.message);
+      site.disabled = false;
+    }
+  }
+});
+
+$("#login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("#login-error").hidden = true;
+  try {
+    await api("/api/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ password: $("#password").value }),
+    });
+    $("#password").value = "";
+    start();
+  } catch (err) {
+    $("#login-error").textContent = err.message;
+    $("#login-error").hidden = false;
+  }
+});
+
+$("#logout").addEventListener("click", async () => {
+  await api("/api/logout", { method: "POST" }).catch(() => {});
+  showLogin();
+});
+
+wireUpload();
+start();
