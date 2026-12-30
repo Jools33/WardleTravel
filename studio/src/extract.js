@@ -115,7 +115,7 @@ export async function extractOffers(env, pdfBytes, fileName, library = []) {
 
   try {
     const response = await client.beta.messages.create({
-      model: env.CLAUDE_MODEL || "claude-opus-5-6",
+      model: env.CLAUDE_MODEL || "claude-sonnet-5-6",
       // Kept just under the SDK's limit for non-streaming requests. Streaming
       // would cost more CPU time than the Workers free plan allows.
       max_tokens: 20000,

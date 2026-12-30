@@ -16,7 +16,7 @@ id = "REPLACED_BY_DEPLOY"
 [vars]
 SHOP_NAME = "Wardle Travel"
 SHOP_DESCRIPTION = "a small, family-run independent travel agency in Staffordshire, England"
-CLAUDE_MODEL = "claude-opus-5-6"
+CLAUDE_MODEL = "claude-sonnet-5-6"
 FB_GRAPH_VERSION = "v24.0"
 SITE_REPOS = "Jools33/WardleTravel,Jools33/WardleTravelSimple"
 SITE_BRANCH = "main"

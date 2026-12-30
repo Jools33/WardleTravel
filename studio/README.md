@@ -3,7 +3,7 @@
 A small web app for turning supplier offer PDFs into social media posts.
 
 1. Upload an offer pack (for example the Hays Peaks Pack).
-2. Claude reads it, keeps only the offers customers can use (agent incentives, commission, trade codes and expired offers are left out) and writes a Facebook post, an Instagram caption and hashtags for each one.
+2. Claude (Sonnet 5.6 by default) reads it, keeps only the offers customers can use (agent incentives, commission, trade codes and expired offers are left out) and writes a Facebook post, an Instagram caption and hashtags for each one.
 3. Each offer gets a branded square image in the Wardle colours. You can swap in your own photo.
 4. Edit anything, then **Post to Facebook** (now or scheduled), or copy the text and save the image to post by hand.
 5. Posted offers appear in the "Latest offers" section of both websites, and drop off when their booking date passes.
@@ -13,7 +13,7 @@ It runs as a Cloudflare Worker (free plan). The code is in this folder and deplo
 ## Costs
 
 - Cloudflare Workers and KV: free plan.
-- Claude API: pay as you go. Reading a pack costs roughly 30p for a 25-page PDF and about £1 for an 85-page one with Claude Opus 5.6. Setting `CLAUDE_MODEL` to `claude-sonnet-5-6` in `wrangler.toml` roughly halves that.
+- Claude API: pay as you go. With the default model, Claude Sonnet 5.6, reading a pack costs roughly 15p for a 25-page PDF and about 50p for an 85-page one. If Sonnet misses offers or gets details wrong, set `CLAUDE_MODEL` to `claude-opus-5-6` in `wrangler.toml`. It's more thorough but costs about twice as much.
 - Facebook Graph API and GitHub: free.
 
 ## One-off setup
