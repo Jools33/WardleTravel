@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Wardle Offer Studio</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <div class="brand"><span class="mark">W</span><span><strong>Wardle</strong> Offer Studio</span></div>
+      <button class="link" id="logout" hidden>Log out</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="login" class="card narrow" hidden>
+      <h1>Log in</h1>
+      <p class="muted">Enter the studio password to manage offers and posts.</p>
+      <form id="login-form">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <p class="error" id="login-error" hidden></p>
+        <button class="btn primary full" type="submit">Log in</button>
+      </form>
+    </section>
+
+    <section id="app" hidden>
+      <div id="banners"></div>
+
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="upload" class="active">New pack</button>
+        <button role="tab" data-tab="drafts">To post <span class="count" id="count-drafts">0</span></button>
+        <button role="tab" data-tab="posted">Posted <span class="count" id="count-posted">0</span></button>
+      </nav>
+
+      <div data-panel="upload">
+        <div class="card">
+          <h2>Upload an offer pack</h2>
+          <p class="muted">Add a supplier or Hays offer PDF. The studio picks out the offers customers can use, leaves out agent-only incentives, and writes a Facebook and Instagram post for each one.</p>
+          <form id="upload-form">
+            <label class="drop" for="pdf">
+              <input id="pdf" type="file" accept="application/pdf" required>
+              <span class="drop-icon">📄</span>
+              <span id="pdf-name">Tap to choose a PDF</span>
+            </label>
+            <button class="btn primary full" type="submit" id="upload-btn">Read this pack</button>
+          </form>
+          <div id="progress" class="progress" hidden>
+            <div class="spinner"></div>
+            <div>
+              <strong id="progress-text">Reading the pack…</strong>
+              <p class="muted small">Big packs take 2 to 4 minutes. Keep this page open.</p>
+            </div>
+          </div>
+          <div id="upload-result" hidden></div>
+        </div>
+      </div>
+
+      <div data-panel="drafts" hidden>
+        <p class="muted" id="drafts-empty">No posts waiting. Upload a pack to get started.</p>
+        <div id="drafts" class="offer-list"></div>
+      </div>
+
+      <div data-panel="posted" hidden>
+        <p class="muted" id="posted-empty">Nothing posted yet.</p>
+        <div id="posted" class="posted-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <template id="offer-template">
+    <article class="card offer">
+      <div class="offer-media">
+        <img class="preview" alt="Post image preview">
+        <label>Background photo</label>
+        <select class="bg-select"></select>
+        <div class="media-actions">
+          <label class="btn small">Change photo<input type="file" accept="image/*" class="photo-input" hidden></label>
+          <button class="btn small" data-action="no-photo" hidden>Remove my photo</button>
+          <button class="btn small" data-action="save-image">Save image</button>
+        </div>
+      </div>
+      <div class="offer-body">
+        <p class="eyebrow"><span data-field-text="supplier"></span> · from page <span data-field-text="source_page"></span></p>
+        <h3 data-field-text="title"></h3>
+        <p class="checks" hidden></p>
+        <div class="grid2">
+          <div><label>Image headline</label><input data-field="headline"></div>
+          <div><label>Price or saving</label><input data-field="price_from"></div>
+          <div><label>Book by</label><input type="date" data-field="book_by"></div>
+          <div><label>Travel</label><input data-field="travel_dates"></div>
+        </div>
+        <label>Facebook post</label>
+        <textarea rows="6" data-field="facebook_caption"></textarea>
+        <label>Instagram caption</label>
+        <textarea rows="3" data-field="instagram_caption"></textarea>
+        <label>Hashtags</label>
+        <input data-field="hashtags">
+        <div class="copy-row">
+          <button class="btn small" data-action="copy-fb">Copy Facebook text</button>
+          <button class="btn small" data-action="copy-ig">Copy Instagram text</button>
+        </div>
+        <div class="publish">
+          <label class="check"><input type="checkbox" class="to-site" checked> Show on the website too</label>
+          <label class="check"><input type="checkbox" class="schedule-toggle"> Schedule for later</label>
+          <input type="datetime-local" class="schedule" hidden>
+          <div class="publish-row">
+            <button class="btn primary" data-action="publish">Post to Facebook</button>
+            <button class="btn ghost" data-action="mark-posted">I posted it myself</button>
+            <button class="btn ghost danger" data-action="skip">Skip</button>
+          </div>
+          <p class="status small"></p>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
