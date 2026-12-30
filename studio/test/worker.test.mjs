@@ -30,18 +30,18 @@ test("wrong password is refused, right one gives a working session", async () =>
   assert.equal(forged.status, 401);
 });
 
-test("website list keeps only published, live offers", () => {
+test("website list keeps offers put on the site that are still live", () => {
   const list = siteOffers(
     [
       { id: "a", on_site: true, status: "published", book_by: "2027-02-01", published: "2026-12-30" },
       { id: "b", on_site: true, status: "published", book_by: "2026-12-01" },
       { id: "c", on_site: false, status: "published", book_by: null },
-      { id: "d", on_site: true, status: "draft", book_by: null },
+      { id: "d", on_site: true, status: "draft", book_by: null, site_since: "2026-12-29" },
       { id: "e", on_site: true, status: "published", book_by: null, published: "2026-12-31" },
     ],
     "2026-12-30",
   );
-  assert.deepEqual(list.map((o) => o.id), ["e", "a"]);
+  assert.deepEqual(list.map((o) => o.id), ["e", "a", "d"]);
 });
 
 test("photo library schema keeps enum values and their type in step", async () => {

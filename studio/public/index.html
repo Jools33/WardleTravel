@@ -116,7 +116,11 @@
           <button class="btn small" data-action="rewrite">✨ Rewrite in the new style</button>
         </div>
         <div class="publish">
-          <label class="check"><input type="checkbox" class="to-site" checked> Show on the website too</label>
+          <div class="site-row">
+            <span class="site-state small"></span>
+            <button class="btn small" data-action="site"></button>
+          </div>
+          <label class="check"><input type="checkbox" class="to-site" checked> Also show on the website when posting</label>
           <label class="check"><input type="checkbox" class="schedule-toggle"> Schedule for later</label>
           <input type="datetime-local" class="schedule" hidden>
           <div class="publish-row">
