@@ -1,4 +1,18 @@
 {
-  "updated": "2026-12-30T14:31:11.572Z",
-  "offers": []
+  "updated": "2026-12-30T15:29:52.785Z",
+  "offers": [
+    {
+      "id": "c979f5d2",
+      "published_at": "2026-12-30T15:29:52.737Z",
+      "supplier": "Holland America Line",
+      "title": "Caribbean air credit (ends 31 December)",
+      "headline": "Caribbean Cruise Flight Savings",
+      "price_from": "up to £600pp air credit",
+      "summary": "Get up to £600pp air credit on flights with selected Caribbean cruises from Fall 2026 to Spring 2027, with a pre-cruise hotel night and transfers.",
+      "book_by": "2026-12-31",
+      "travel_dates": "Fall 2026 to Spring 2027",
+      "image": "offers/img/c979f5d2.jpg",
+      "facebook_url": null
+    }
+  ]
 }
