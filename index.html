@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/styles.css?v=8" />
-    <script src="assets/site.js?v=7"></script>
+    <link rel="stylesheet" href="assets/styles.css?v=9" />
+    <script src="assets/site.js?v=8"></script>
   </head>
   <body>
     <div id="gate"></div>
@@ -20,8 +20,9 @@
 
       <main>
         <!-- Hero: "Book online today" headline, with the booking form overlapping it front and centre -->
-        <section class="hero book-hero has-photo" style="--hero-img: url(../images/library/beach-sunrise-waves.jpg)">
+        <section class="hero book-hero has-photo hero-tall" style="--hero-img: url(../images/library/tropical-beach-loungers.jpg)">
           <div class="container">
+            <p class="eyebrow">Family-run in Cheadle since 1984</p>
             <h1>Book online today</h1>
             <p class="lead">With your local independent travel agency</p>
           </div>
@@ -77,7 +78,7 @@
                 </fieldset>
               </div>
               <div class="booking-actions">
-                <p class="note">Prefer to talk to someone? Call us or <a href="contact.html">visit us in store</a>.<br />Booking is a placeholder in this demo.</p>
+                <p class="note">Prefer to talk to someone? Call <a data-phone href="#"></a> or <a href="contact.html">visit us in Cheadle</a>.<br />Booking is a placeholder in this demo.</p>
                 <button type="submit" class="btn btn-primary">Search holidays</button>
               </div>
             </form>
@@ -86,23 +87,62 @@
             <p class="included-head">Get all this included…</p>
             <div class="grid cols-4">
               <div class="card inclusion">
-                <div class="icon">🧳</div>
+                <div class="icon"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7M9 11v5M15 11v5"/></svg></div>
                 <div><strong>22kg hold luggage</strong><span>Included on package holidays</span></div>
               </div>
               <div class="card inclusion">
-                <div class="icon">💷</div>
+                <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></div>
                 <div><strong>£60pp deposit</strong><span>Secure your holiday now, pay the rest later</span></div>
               </div>
               <div class="card inclusion">
-                <div class="icon">🚌</div>
+                <div class="icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="13" rx="2"/><path d="M4 11h16M8 17v2.5M16 17v2.5"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></svg></div>
                 <div><strong>Transfers included</strong><span>Coach transfers to your hotel*</span></div>
               </div>
               <div class="card inclusion">
-                <div class="icon">🛡️</div>
+                <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
                 <div><strong>ATOL &amp; ABTA</strong><span>Financial protection on package holidays</span></div>
               </div>
             </div>
             <p class="note">*Placeholder. Transfers not included with city breaks.</p>
+          </div>
+        </section>
+
+        <!-- Destination inspiration, using photos from images/library -->
+        <section class="section" id="destinations">
+          <div class="container">
+            <div class="row-between">
+              <div class="section-head">
+                <span class="kicker">Inspiration</span>
+                <h2>Where will you go next?</h2>
+                <p>A few of the places our customers love. Tell us where you're dreaming of and we'll find the right holiday at the right price.</p>
+              </div>
+            </div>
+            <div class="dest-grid">
+              <a class="dest-tile dest-wide" href="contact.html#enquiry" style="--ph-img: url(../images/library/santorini-village.jpg)" aria-label="Ask us about holidays to Greece">
+                <span class="dest-text"><strong>Greek Islands</strong><span>Whitewashed villages, quiet coves and long sunny days</span></span>
+              </a>
+              <a class="dest-tile" href="contact.html#enquiry" style="--ph-img: url(../images/library/maldives-overwater-villas.jpg)" aria-label="Ask us about holidays to Maldives">
+                <span class="dest-text"><strong>Maldives</strong><span>Overwater villas for honeymoons and once-in-a-lifetime trips</span></span>
+              </a>
+              <a class="dest-tile" href="contact.html#enquiry" style="--ph-img: url(../images/library/italy-cinque-terre.jpg)" aria-label="Ask us about holidays to Italy">
+                <span class="dest-text"><strong>Italy</strong><span>Lakes, coastlines and cities full of food and history</span></span>
+              </a>
+              <a class="dest-tile" href="contact.html#enquiry" style="--ph-img: url(../images/library/white-sand-turquoise-beach.jpg)" aria-label="Ask us about holidays to the Caribbean">
+                <span class="dest-text"><strong>Caribbean</strong><span>All-inclusive beaches and island-hopping cruises</span></span>
+              </a>
+              <a class="dest-tile" href="contact.html#enquiry" style="--ph-img: url(../images/library/new-york-skyline.jpg)" aria-label="Ask us about holidays to New York">
+                <span class="dest-text"><strong>New York</strong><span>City breaks with shows, shopping and skyline views</span></span>
+              </a>
+              <a class="dest-tile dest-long" href="contact.html#enquiry" style="--ph-img: url(../images/library/safari-giraffe-sunset.jpg)" aria-label="Ask us about holidays to Africa">
+                <span class="dest-text"><strong>Africa</strong><span>Safaris, Cape Town and unforgettable wildlife</span></span>
+              </a>
+              <a class="dest-tile" href="contact.html#enquiry" style="--ph-img: url(../images/library/dubai-skyline.jpg)" aria-label="Ask us about holidays to Dubai">
+                <span class="dest-text"><strong>Dubai</strong><span>Winter sun, desert adventures and luxury hotels</span></span>
+              </a>
+              <a class="dest-tile" href="contact.html#enquiry" style="--ph-img: url(../images/library/thailand-lagoon.jpg)" aria-label="Ask us about holidays to Thailand">
+                <span class="dest-text"><strong>Thailand</strong><span>Island hopping, beaches and vibrant cities</span></span>
+              </a>
+            </div>
           </div>
         </section>
 
@@ -122,21 +162,38 @@
         <!-- Welcome -->
         <section class="section">
           <div class="container split">
-            <div class="ph ph-photo" style="--ph-img: url(../images/library/infinity-pool-sea.jpg)" role="img" aria-label="Resort pool overlooking the sea"></div>
+            <div class="photo-stack" aria-hidden="true">
+              <div class="ph ph-photo" style="--ph-img: url(../images/library/infinity-pool-sea.jpg)"></div>
+              <div class="ph ph-photo" style="--ph-img: url(../images/library/venice-grand-canal.jpg)"></div>
+              <div class="stack-badge"><strong>40+</strong><span>years helping Staffordshire get away</span></div>
+            </div>
             <div>
               <span class="kicker">Welcome</span>
-              <h2>Welcome to our family-owned local independent travel agency</h2>
+              <h2>Welcome to our family-run local independent travel agency</h2>
               <p class="muted">
-                Placeholder copy. We've been helping local people get away for many years, booking package
-                holidays, cruises, city breaks and tours with trusted UK tour operators at competitive prices.
+                The Wardle family opened their first travel shop in 1984, and we've been helping local people get away ever since.
+                From our shop in Cheadle Shopping Centre we book package holidays, cruises, city breaks and tours with trusted UK tour operators at competitive prices.
               </p>
               <ul class="checklist">
                 <li>Travel documents delivered and explained before you go</li>
                 <li>Help with amendments, extra luggage and seat upgrades</li>
                 <li>Friendly, personal service from start to finish</li>
               </ul>
-              <p class="muted">Prefer to chat in person? Pop into our store and we'll help you find the perfect holiday.</p>
+              <p class="muted">Prefer to chat in person? Pop into the shop and we'll help you find the perfect holiday.</p>
               <a href="contact.html" class="btn btn-accent">Contact us</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Photo call to action -->
+        <section class="photo-band" style="--hero-img: url(../images/library/cruise-ship-sunset.jpg)">
+          <div class="container">
+            <span class="kicker">Talk to a real travel expert</span>
+            <h2>Real people, real advice, no call centres</h2>
+            <p>Whether it's a week in the sun or the trip of a lifetime, our team will take care of every detail.</p>
+            <div class="hero-ctas">
+              <a data-phone href="#" class="btn btn-light"></a>
+              <a href="contact.html#enquiry" class="btn btn-ghost">Send us a message</a>
             </div>
           </div>
         </section>
@@ -157,28 +214,28 @@
             <div class="reviews">
               <article class="card review">
                 <div class="stars">★★★★★</div>
-                <blockquote>"Placeholder review. Lovely personal service from start to finish. We've booked with them every year and wouldn't go anywhere else."</blockquote>
-                <div class="review-author"><span class="avatar">S</span><div><strong>Sarah T.</strong><span>Placeholder</span></div></div>
+                <blockquote>"Lovely personal service from start to finish. We've booked with them every year and wouldn't go anywhere else."</blockquote>
+                <div class="review-author"><span class="avatar">S</span><div><strong>Sarah T.</strong><span>Example review</span></div></div>
               </article>
               <article class="card review">
                 <div class="stars">★★★★★</div>
-                <blockquote>"Placeholder review. Found us a fantastic deal and sorted our extra luggage with no fuss at all."</blockquote>
-                <div class="review-author"><span class="avatar" style="background:var(--brand-500)">M</span><div><strong>Mark &amp; Jean P.</strong><span>Placeholder</span></div></div>
+                <blockquote>"Found us a fantastic deal and sorted our extra luggage with no fuss at all."</blockquote>
+                <div class="review-author"><span class="avatar" style="background:var(--brand-500)">M</span><div><strong>Mark &amp; Jean P.</strong><span>Example review</span></div></div>
               </article>
               <article class="card review">
                 <div class="stars">★★★★★</div>
-                <blockquote>"Placeholder review. Friendly, knowledgeable and always there to help. Our documents arrived in good time with everything explained."</blockquote>
-                <div class="review-author"><span class="avatar" style="background:var(--brand-400)">D</span><div><strong>David R.</strong><span>Placeholder</span></div></div>
+                <blockquote>"Friendly, knowledgeable and always there to help. Our documents arrived in good time with everything explained."</blockquote>
+                <div class="review-author"><span class="avatar" style="background:var(--brand-400)">D</span><div><strong>David R.</strong><span>Example review</span></div></div>
               </article>
               <article class="card review">
                 <div class="stars">★★★★★</div>
-                <blockquote>"Placeholder review. Planned our cruise perfectly. So much easier than trying to book it all online ourselves."</blockquote>
-                <div class="review-author"><span class="avatar" style="background:var(--accent-700)">L</span><div><strong>Laura &amp; Tom</strong><span>Placeholder</span></div></div>
+                <blockquote>"Planned our cruise perfectly. So much easier than trying to book it all online ourselves."</blockquote>
+                <div class="review-author"><span class="avatar" style="background:var(--accent-700)">L</span><div><strong>Laura &amp; Tom</strong><span>Example review</span></div></div>
               </article>
               <article class="card review">
                 <div class="stars">★★★★★</div>
-                <blockquote>"Placeholder review. Always a warm welcome in the shop. Highly recommend to friends and family."</blockquote>
-                <div class="review-author"><span class="avatar" style="background:var(--brand-700)">K</span><div><strong>Karen W.</strong><span>Placeholder</span></div></div>
+                <blockquote>"Always a warm welcome in the shop. Highly recommend to friends and family."</blockquote>
+                <div class="review-author"><span class="avatar" style="background:var(--brand-700)">K</span><div><strong>Karen W.</strong><span>Example review</span></div></div>
               </article>
             </div>
           </div>
@@ -189,8 +246,8 @@
           <div class="container split" style="align-items:start">
             <div>
               <span class="kicker">Contact</span>
-              <h2>Visit us in store</h2>
-              <p class="muted">Placeholder copy. Book in store with our friendly team, or give us a call and we'll be happy to help.</p>
+              <h2>Visit us in Cheadle</h2>
+              <p class="muted">Find us in Cheadle Shopping Centre. Book in store with our friendly team, or give us a call and we'll be happy to help.</p>
               <div class="card" data-hours style="margin-top:1.25rem"></div>
             </div>
             <div data-branch data-branch-link></div>

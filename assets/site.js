@@ -1,26 +1,33 @@
 // Wardle Travel demo site: shared header/footer, passcode gate and small
 // interactive bits. No build step, so this runs as-is on GitHub Pages.
 
-// ---------- Business details (placeholders until real details are confirmed) ----------
+// ---------- Business details ----------
 
+// Real branch details, taken from the business's public directory listings
+// (Yell, find-open, travel-agents.info) on 30 Dec 2026. Opening hours differ
+// between listings, so they are shown with a "call ahead" note until confirmed.
 const BUSINESS = {
   name: "Wardle Travel",
   branch: {
-    name: "Wardle Travel",
-    address: ["1 High Street", "Anytown", "AB1 2CD"],
-    phone: "01632 960123",
-    email: "hello@example.com",
+    name: "Wardle Travel Cheadle",
+    address: ["6 Cheadle Shopping Centre", "Cheadle, Stoke-on-Trent", "ST10 1UT"],
+    phone: "01538 755554",
+    email: "", // no public email yet; the enquiry form is used instead
     hours: [
-      ["Monday", "09:30 – 17:00"],
-      ["Tuesday", "09:30 – 17:00"],
-      ["Wednesday", "09:30 – 17:00"],
-      ["Thursday", "09:30 – 17:00"],
-      ["Friday", "09:30 – 17:00"],
-      ["Saturday", "10:00 – 14:00"],
+      ["Monday", "10:00 – 16:00"],
+      ["Tuesday", "10:00 – 16:00"],
+      ["Wednesday", "10:00 – 16:00"],
+      ["Thursday", "10:00 – 16:00"],
+      ["Friday", "10:00 – 16:00"],
+      ["Saturday", "10:00 – 16:00"],
       ["Sunday", "Closed"],
     ],
+    hoursNote: "Hours can change over bank holidays, so please call ahead before visiting.",
   },
 };
+
+const mapEmbedUrl = (address) =>
+  "https://www.google.com/maps?output=embed&q=" + encodeURIComponent(["Wardle Travel"].concat(address).join(", "));
 
 const tel = (phone) => "tel:+44" + phone.replace(/\s/g, "").replace(/^0/, "");
 const directionsUrl = (address) =>
@@ -86,10 +93,13 @@ function renderGate() {
 
 // ---------- Shared layout ----------
 
+const COMPASS_SVG =
+  '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.2"/><path d="M15.8 8.2l-2.3 5.3-5.3 2.3 2.3-5.3z" fill="currentColor" stroke="none"/><path d="M12 2.8v1.6M12 19.6v1.6M2.8 12h1.6M19.6 12h1.6"/></svg>';
+
 function logoHtml() {
   return `
-    <span class="logo-mark" aria-hidden="true">🧭</span>
-    <span class="logo-text"><strong>Wardle Travel</strong><span>Family-run travel agents</span></span>`;
+    <span class="logo-mark" aria-hidden="true">${COMPASS_SVG}</span>
+    <span class="logo-text"><strong>Wardle Travel</strong><span>Family-run travel agents since 1984</span></span>`;
 }
 
 const NAV = [
@@ -106,16 +116,14 @@ function renderHeader() {
   ).join("");
 
   document.getElementById("site-header").innerHTML = `
-    <div class="demo-banner">Demo site · all content, prices and reviews are placeholders</div>
+    <div class="demo-banner">Demo site · booking, prices and reviews are placeholders</div>
     <div class="topbar">
       <div class="container">
         <span class="topbar-links">
-          <span>📞 <a href="${tel(b.phone)}">${b.phone}</a></span>
+          <span>Call us on <a href="${tel(b.phone)}">${b.phone}</a></span>
+          <span class="topbar-tagline">${b.address.slice(0, 2).join(", ")}</span>
         </span>
-        <span class="topbar-links topbar-tagline">
-          <a href="#" data-placeholder="Facebook page link to be added.">Facebook</a>
-          <a href="#" data-placeholder="Instagram link to be added.">Instagram</a>
-        </span>
+        ${socialHtml("topbar-social")}
       </div>
     </div>
     <header class="site-header">
@@ -147,7 +155,7 @@ function renderFooter() {
         <div class="footer-grid">
           <div>
             <a href="index.html" class="logo">${logoHtml()}</a>
-            <p>Your local, family-owned independent travel agency. Placeholder text: sells on behalf of an ABTA member (details to be confirmed).</p>
+            <p>Your local, family-run independent travel agency in Cheadle, helping Staffordshire get away since 1984.</p>
             <div class="trust-row"><span>ABTA</span><span>ATOL</span></div>
             ${socialHtml()}
           </div>
@@ -174,19 +182,19 @@ function renderFooter() {
             <ul>
               <li>${b.address.join("<br>")}</li>
               <li><a href="${tel(b.phone)}">${b.phone}</a></li>
-              <li><a href="mailto:${b.email}">${b.email}</a></li>
+              ${b.email ? `<li><a href="mailto:${b.email}">${b.email}</a></li>` : '<li><a href="contact.html#enquiry">Send us a message</a></li>'}
             </ul>
           </div>
         </div>
         <div class="footer-legal">
           <p><strong style="color:#e2e8f0">Book with confidence.</strong> Placeholder text: ABTA membership number, ATOL details and the ABTA Code of Conduct and arbitration information will go here once confirmed.</p>
-          <p>© ${year} Wardle Travel. Demo website for stakeholder review. Company number and registered office: placeholder.</p>
+          <p>© ${year} Wardle Travel, ${b.address.join(", ")}. Demo website for review. Company number: to be confirmed.</p>
         </div>
       </div>
     </footer>
     <div class="modal-backdrop" id="placeholder-modal" role="dialog" aria-modal="true" aria-labelledby="placeholder-title">
       <div class="modal">
-        <div class="big">🚧</div>
+        <div class="big modal-icon">${COMPASS_SVG}</div>
         <h3 id="placeholder-title">Coming soon</h3>
         <p id="placeholder-text">This is a placeholder in the demo site and isn't connected to anything yet.</p>
         <button class="btn btn-accent" data-close-modal>Got it</button>
@@ -196,8 +204,9 @@ function renderFooter() {
 
 // ---------- Placeholder interactions ----------
 
-function showPlaceholder(text) {
+function showPlaceholder(text, title) {
   const modal = document.getElementById("placeholder-modal");
+  document.getElementById("placeholder-title").textContent = title || "Coming soon";
   document.getElementById("placeholder-text").textContent =
     text || "This is a placeholder in the demo site and isn't connected to anything yet.";
   modal.classList.add("open");
@@ -208,7 +217,7 @@ function wirePlaceholders() {
     const trigger = e.target.closest("[data-placeholder]");
     if (trigger) {
       e.preventDefault();
-      showPlaceholder(trigger.dataset.placeholder || undefined);
+      showPlaceholder(trigger.dataset.placeholder || undefined, trigger.dataset.placeholderTitle);
     }
     if (e.target.closest("[data-close-modal]") || e.target.id === "placeholder-modal") {
       document.getElementById("placeholder-modal").classList.remove("open");
@@ -269,16 +278,19 @@ function wireChildAges() {
 
 // Fills any element marked data-branch with the branch card, and
 // data-hours with the opening hours table.
+const PIN_SVG =
+  '<svg class="pin" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+
 function renderBranch() {
   const b = BUSINESS.branch;
   document.querySelectorAll("[data-branch]").forEach((el) => {
     el.innerHTML = `
       <div class="card branch">
-        <h3>📍 ${b.name}</h3>
+        <h3>${PIN_SVG} ${b.name}</h3>
         <dl>
           <dt>Address</dt><dd>${b.address.join("<br>")}</dd>
           <dt>Phone</dt><dd><a href="${tel(b.phone)}">${b.phone}</a></dd>
-          <dt>Email</dt><dd><a href="mailto:${b.email}">${b.email}</a></dd>
+          ${b.email ? `<dt>Email</dt><dd><a href="mailto:${b.email}">${b.email}</a></dd>` : ""}
         </dl>
         <div class="actions">
           <a href="${tel(b.phone)}" class="btn btn-accent">Call us</a>
@@ -291,7 +303,15 @@ function renderBranch() {
     el.innerHTML = `
       <table class="hours">
         ${b.hours.map(([day, time]) => `<tr><th>${day}</th><td class="${time === "Closed" ? "closed" : ""}">${time}</td></tr>`).join("")}
-      </table>`;
+      </table>
+      ${b.hoursNote ? `<p class="hours-note">${b.hoursNote}</p>` : ""}`;
+  });
+  document.querySelectorAll("[data-map]").forEach((el) => {
+    el.innerHTML = `<iframe title="Map showing ${b.name}" src="${mapEmbedUrl(b.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
+  });
+  document.querySelectorAll("[data-phone]").forEach((el) => {
+    el.textContent = b.phone;
+    if (el.tagName === "A") el.href = tel(b.phone);
   });
 }
 
@@ -312,11 +332,25 @@ if (isUnlocked()) document.documentElement.classList.remove("locked");
 
 // ---------- Social links and latest offers ----------
 
-// Placeholder links until the real Facebook and Instagram pages are confirmed.
+// The real pages aren't linked yet. While a URL is empty, the icon opens a
+// "coming soon" message instead. Paste the page address here once it's live.
 const SOCIAL = {
-  facebook: "https://www.facebook.com/",
-  instagram: "https://www.instagram.com/",
+  facebook: "",
+  instagram: "",
 };
+
+const SOCIAL_SOON = {
+  facebook: "Our Facebook page is coming soon. We'll share our latest holiday offers there, so check back shortly.",
+  instagram: "Our Instagram page is coming soon. Holiday inspiration and offers will be on the way shortly.",
+};
+
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+// Attributes for a social link: the real page, or the coming-soon message.
+const socialAttrs = (name) =>
+  SOCIAL[name]
+    ? `href="${SOCIAL[name]}" target="_blank" rel="noopener"`
+    : `href="#" data-placeholder="${SOCIAL_SOON[name]}" data-placeholder-title="${cap(name)} coming soon"`;
 
 const SOCIAL_ICONS = {
   facebook:
@@ -325,13 +359,9 @@ const SOCIAL_ICONS = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM21 8.1c-.1-1.6-.4-3-1.6-4.1S16.9 2.6 15.3 2.5c-1.7-.1-5-.1-6.6 0-1.6.1-3 .4-4.1 1.6S3.1 6.5 3 8.1c-.1 1.7-.1 6.1 0 7.8.1 1.6.4 3 1.6 4.1s2.5 1.5 4.1 1.6c1.7.1 5 .1 6.6 0 1.6-.1 3-.4 4.1-1.6s1.5-2.5 1.6-4.1c.1-1.7.1-6.1 0-7.8zm-2.1 9.6a3.1 3.1 0 0 1-1.7 1.7c-1.2.5-4.1.4-5.2.4s-4 .1-5.2-.4a3.1 3.1 0 0 1-1.7-1.7c-.5-1.2-.4-4.1-.4-5.7s-.1-4.5.4-5.7a3.1 3.1 0 0 1 1.7-1.7c1.2-.5 4.1-.4 5.2-.4s4-.1 5.2.4a3.1 3.1 0 0 1 1.7 1.7c.5 1.2.4 4.1.4 5.7s.1 4.5-.4 5.7z"/></svg>',
 };
 
-function socialHtml() {
-  return `<div class="social-row">${Object.entries(SOCIAL)
-    .filter(([, url]) => url)
-    .map(
-      ([name, url]) =>
-        `<a href="${url}" target="_blank" rel="noopener" aria-label="Wardle Travel on ${name[0].toUpperCase() + name.slice(1)}">${SOCIAL_ICONS[name]}</a>`,
-    )
+function socialHtml(cls = "social-row") {
+  return `<div class="${cls}">${Object.keys(SOCIAL_ICONS)
+    .map((name) => `<a ${socialAttrs(name)} aria-label="Wardle Travel on ${cap(name)}" title="${cap(name)}">${SOCIAL_ICONS[name]}</a>`)
     .join("")}</div>`;
 }
 
@@ -372,7 +402,7 @@ async function renderOffers() {
     )
     .join("");
   const follow = section.querySelector("[data-follow]");
-  if (follow) follow.href = SOCIAL.facebook;
+  if (follow) follow.outerHTML = `<a class="btn btn-accent" ${socialAttrs("facebook")}>Follow us on Facebook for new offers</a>`;
   section.hidden = false;
 }
 
