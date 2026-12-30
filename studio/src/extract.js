@@ -42,10 +42,10 @@ const OFFER_SCHEMA = {
   },
 };
 
-function resultSchema(library) {
+export function resultSchemaFor(library) {
   const files = library.map((img) => img.file);
   if (!files.length) return RESULT_SCHEMA;
-  const offer = { ...OFFER_SCHEMA, properties: { ...OFFER_SCHEMA.properties, background: { type: ["string", "null"], enum: [...files, null] } } };
+  const offer = { ...OFFER_SCHEMA, properties: { ...OFFER_SCHEMA.properties, background: { anyOf: [{ type: "string", enum: files }, { type: "null" }], description: OFFER_SCHEMA.properties.background.description } } };
   return { ...RESULT_SCHEMA, properties: { ...RESULT_SCHEMA.properties, offers: { type: "array", items: offer } } };
 }
 
@@ -124,7 +124,7 @@ export async function extractOffers(env, pdfBytes, fileName, library = []) {
       thinking: { type: "adaptive" },
       output_config: {
         effort: "medium",
-        format: { type: "json_schema", schema: resultSchema(library) },
+        format: { type: "json_schema", schema: resultSchemaFor(library) },
       },
       system: systemPrompt(env),
       messages: [

@@ -43,3 +43,13 @@ test("website list keeps only published, live offers", () => {
   );
   assert.deepEqual(list.map((o) => o.id), ["e", "a"]);
 });
+
+test("photo library schema keeps enum values and their type in step", async () => {
+  const { resultSchemaFor } = await import("../src/extract.js");
+  const schema = resultSchemaFor([{ file: "a.jpg", title: "A", tags: [] }]);
+  const bg = schema.properties.offers.items.properties.background;
+  for (const option of bg.anyOf) {
+    if (option.enum) assert.ok(option.enum.every((v) => typeof v === option.type));
+  }
+  assert.ok(bg.anyOf.some((o) => o.type === "null"));
+});
