@@ -21,7 +21,9 @@
       ],
       "image_idea": "Sunny pool or beach",
       "checks": "Minimum spend tiers apply, from £500 spend for £50 off.",
-      "background": "beach-sunrise-waves.jpg"
+      "background": "beach-sunrise-waves.jpg",
+      "price_basis": null,
+      "includes_flights": true
     },
     {
       "supplier": "TUI",
@@ -43,7 +45,9 @@
       ],
       "image_idea": "Family on a beach",
       "checks": null,
-      "background": "infinity-pool-sea.jpg"
+      "background": "infinity-pool-sea.jpg",
+      "price_basis": null,
+      "includes_flights": false
     },
     {
       "supplier": "Riviera Travel",
@@ -65,7 +69,9 @@
       ],
       "image_idea": "River cruise scenery",
       "checks": null,
-      "background": "german-old-town.jpg"
+      "background": "german-old-town.jpg",
+      "price_basis": null,
+      "includes_flights": false
     }
   ],
   "excluded": [

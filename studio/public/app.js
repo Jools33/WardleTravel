@@ -273,6 +273,21 @@ function offerCard(offer) {
     $(".checks", card).textContent = "This offer's booking date has passed. " + ($(".checks", card).textContent || "");
   }
 
+  const showAtol = (o) => ($(".atol-hold", card).hidden = !o.includes_flights);
+  showAtol(offer);
+  const flights = $(".flights-toggle", card);
+  flights.checked = Boolean(offer.includes_flights);
+  flights.addEventListener("change", async () => {
+    const o = get();
+    o.includes_flights = flights.checked;
+    showAtol(o);
+    try {
+      await putOffer(o.id, { includes_flights: o.includes_flights });
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
   $$("[data-field]", card).forEach((el) => {
     const key = el.dataset.field;
     el.value = key === "hashtags" ? hashtagText(offer.hashtags) : offer[key] ?? "";

@@ -13,6 +13,8 @@ const OFFER_SCHEMA = {
     "title",
     "headline",
     "price_from",
+    "price_basis",
+    "includes_flights",
     "summary",
     "book_by",
     "travel_dates",
@@ -29,6 +31,8 @@ const OFFER_SCHEMA = {
     title: { type: "string", description: "Short internal title for the offer." },
     headline: { type: "string", description: "Punchy headline for the post image, 6 words or fewer." },
     price_from: { ...nullableString, description: "Lead-in price or saving exactly as stated, e.g. 'from £1,995pp' or 'up to £300 off'." },
+    price_basis: { ...nullableString, description: "What the lead-in price covers, exactly as the pack states it, e.g. 'per person, two sharing, 7 nights all inclusive, from Manchester on 3 May'. Null if the pack doesn't say or there's no price." },
+    includes_flights: { type: "boolean", description: "True if the offer is for, or its price includes, a package with flights (UK ATOL rules then apply to the advert)." },
     summary: { type: "string", description: "One plain sentence describing the offer for the website." },
     book_by: { ...nullableString, description: "Last booking date as YYYY-MM-DD, or null if none is given." },
     travel_dates: { ...nullableString, description: "Departure or travel window in plain words." },
@@ -86,6 +90,8 @@ What to leave out (list each in "excluded" with a short reason)
 Accuracy
 - Every price, date, saving and inclusion must come from the pack. Never invent or round them. If something is unclear, leave the field null and say so in "checks".
 - Use "from" for lead-in prices and "up to" for maximum savings, exactly as the pack does. Always end captions with "T&Cs apply."
+- UK pricing rules: a "from" price must say what it covers. Put the pack's price basis (per person, number sharing, nights, board, departure airport and date) in "price_basis", and say it in the Facebook caption's fact lines, and briefly in the Instagram caption, whenever the pack gives it. If a price has no basis in the pack, say so in "checks".
+- Set "includes_flights" to true for any holiday that includes flights. Don't mention ATOL or use the ATOL logo in captions; the shop adds that wording itself.
 
 Style
 - British English, warm, upbeat and vibrant, like a local shop that's excited to share a deal with its regulars.
@@ -200,7 +206,7 @@ const CAPTION_SCHEMA = {
 export async function rewriteCaptions(env, offer) {
   const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined });
   const facts = {};
-  for (const k of ["supplier", "title", "headline", "price_from", "summary", "book_by", "travel_dates", "facebook_caption", "instagram_caption"]) facts[k] = offer[k] ?? null;
+  for (const k of ["supplier", "title", "headline", "price_from", "price_basis", "summary", "book_by", "travel_dates", "facebook_caption", "instagram_caption"]) facts[k] = offer[k] ?? null;
   const response = await client.beta.messages.create({
     model: env.CLAUDE_MODEL || "claude-sonnet-5-6",
     max_tokens: 4000,

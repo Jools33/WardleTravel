@@ -166,6 +166,7 @@ function renderFooter() {
               <li><a href="offers.html">Current offers</a></li>
               <li><a href="about.html">About us</a></li>
               <li><a href="contact.html">Contact us</a></li>
+              <li><a href="privacy.html">Privacy and cookies</a></li>
             </ul>
           </div>
           <div>
@@ -310,7 +311,20 @@ function renderBranch() {
       ${b.hoursNote ? `<p class="hours-note">${b.hoursNote}</p>` : ""}`;
   });
   document.querySelectorAll("[data-map]").forEach((el) => {
-    el.innerHTML = `<iframe title="Map showing ${b.name}" src="${mapEmbedUrl(b.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
+    // Google Maps sets its own cookies, so the map only loads when the visitor
+    // asks for it (PECR consent). Until then nothing is sent to Google.
+    el.innerHTML = `
+      <div class="map-consent">
+        ${PIN_SVG}
+        <p>The map is provided by Google, which sets its own cookies when it loads. See our <a href="privacy.html">privacy and cookies</a> page.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-accent" data-load-map>Show the map</button>
+          <a href="${directionsUrl(b.address)}" target="_blank" rel="noopener" class="btn btn-ghost">Open in Google Maps</a>
+        </div>
+      </div>`;
+    el.querySelector("[data-load-map]").addEventListener("click", () => {
+      el.innerHTML = `<iframe title="Map showing ${b.name}" src="${mapEmbedUrl(b.address)}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`;
+    });
   });
   document.querySelectorAll("[data-contact-options]").forEach((el) => {
     el.innerHTML = `
@@ -438,6 +452,7 @@ async function renderOffers() {
           <span class="kicker">${escapeHtml(o.supplier)}</span>
           <h3>${escapeHtml(o.title)}</h3>
           ${o.price_from ? `<p class="offer-price">${escapeHtml(o.price_from)}</p>` : ""}
+          ${o.price_from && o.price_basis ? `<p class="offer-price-basis">${escapeHtml(o.price_basis)}</p>` : ""}
           <p class="muted">${escapeHtml(o.summary)}</p>
           <p class="offer-meta">${o.book_by ? `Book by ${date(o.book_by)}` : ""}${o.book_by && o.travel_dates ? " · " : ""}${escapeHtml(o.travel_dates || "")}</p>
           <a class="btn btn-accent" href="${tel(b.phone)}">Call us about this</a>
