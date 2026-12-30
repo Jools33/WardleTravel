@@ -9,8 +9,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="assets/styles.css?v=10" />
-    <script src="assets/site.js?v=9"></script>
+    <link rel="stylesheet" href="assets/styles.css?v=11" />
+    <script src="assets/site.js?v=10"></script>
   </head>
   <body>
     <div id="gate"></div>
@@ -34,55 +34,18 @@
           </div>
         </section>
 
-        <!-- Destination inspiration, using photos from images/library -->
-        <section class="section" id="destinations">
+        <!-- Latest offers: one neat row, newest first (offers/offers.json, from the Offer Studio) -->
+        <section class="section section-white" id="offers" data-offers="home" hidden>
           <div class="container">
             <div class="row-between">
               <div class="section-head">
-                <span class="kicker">Inspiration</span>
-                <h2>Where will you go next?</h2>
-                <p>Tell us where you're dreaming of and we'll find the right holiday for you.</p>
+                <span class="kicker">Latest offers</span>
+                <h2>Our latest holiday offers</h2>
+                <p>Fresh deals from the tour operators we work with. Call or pop in and we'll check prices and availability for you.</p>
               </div>
-            </div>
-            <div class="dest-grid">
-              <a class="dest-tile dest-wide" href="contact.html" style="--ph-img: url(../images/library/santorini-village.jpg)" aria-label="Ask us about holidays to Greece">
-                <span class="dest-text"><strong>Greek Islands</strong><span>Whitewashed villages, quiet coves and long sunny days</span></span>
-              </a>
-              <a class="dest-tile" href="contact.html" style="--ph-img: url(../images/library/maldives-overwater-villas.jpg)" aria-label="Ask us about holidays to Maldives">
-                <span class="dest-text"><strong>Maldives</strong><span>Overwater villas for honeymoons and once-in-a-lifetime trips</span></span>
-              </a>
-              <a class="dest-tile" href="contact.html" style="--ph-img: url(../images/library/italy-cinque-terre.jpg)" aria-label="Ask us about holidays to Italy">
-                <span class="dest-text"><strong>Italy</strong><span>Lakes, coastlines and cities full of food and history</span></span>
-              </a>
-              <a class="dest-tile" href="contact.html" style="--ph-img: url(../images/library/white-sand-turquoise-beach.jpg)" aria-label="Ask us about holidays to the Caribbean">
-                <span class="dest-text"><strong>Caribbean</strong><span>All-inclusive beaches and island-hopping cruises</span></span>
-              </a>
-              <a class="dest-tile" href="contact.html" style="--ph-img: url(../images/library/new-york-skyline.jpg)" aria-label="Ask us about holidays to New York">
-                <span class="dest-text"><strong>New York</strong><span>City breaks with shows, shopping and skyline views</span></span>
-              </a>
-              <a class="dest-tile dest-long" href="contact.html" style="--ph-img: url(../images/library/safari-giraffe-sunset.jpg)" aria-label="Ask us about holidays to Africa">
-                <span class="dest-text"><strong>Africa</strong><span>Safaris, Cape Town and unforgettable wildlife</span></span>
-              </a>
-              <a class="dest-tile" href="contact.html" style="--ph-img: url(../images/library/dubai-skyline.jpg)" aria-label="Ask us about holidays to Dubai">
-                <span class="dest-text"><strong>Dubai</strong><span>Winter sun, desert adventures and luxury hotels</span></span>
-              </a>
-              <a class="dest-tile" href="contact.html" style="--ph-img: url(../images/library/thailand-lagoon.jpg)" aria-label="Ask us about holidays to Thailand">
-                <span class="dest-text"><strong>Thailand</strong><span>Island hopping, beaches and vibrant cities</span></span>
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <!-- Latest offers (filled from offers/offers.json by the Offer Studio) -->
-        <section class="section section-white" id="offers" data-offers="contact.html" hidden>
-          <div class="container">
-            <div class="section-head">
-              <span class="kicker">Latest offers</span>
-              <h2>Our latest holiday offers</h2>
-              <p>Fresh deals from the tour operators we work with. Ask us and we'll check prices and availability for you.</p>
+              <a class="btn btn-ghost" href="offers.html">See all offers</a>
             </div>
             <div class="offer-grid" data-offer-grid></div>
-            <p class="offers-follow"><a class="btn btn-accent" data-follow href="#" target="_blank" rel="noopener">Follow us on Facebook for new offers</a></p>
           </div>
         </section>
 

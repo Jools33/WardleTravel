@@ -104,6 +104,7 @@ function logoHtml() {
 
 const NAV = [
   ["index.html", "Home"],
+  ["offers.html", "Offers"],
   ["about.html", "About"],
   ["contact.html", "Contact"],
 ];
@@ -162,6 +163,7 @@ function renderFooter() {
             <h4>Wardle Travel</h4>
             <ul>
               <li><a href="index.html">Home</a></li>
+              <li><a href="offers.html">Current offers</a></li>
               <li><a href="about.html">About us</a></li>
               <li><a href="contact.html">Contact us</a></li>
             </ul>
@@ -391,24 +393,44 @@ const escapeHtml = (s) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 // Offers are published from the Wardle Offer Studio, which keeps
-// offers/offers.json up to date. The section stays hidden when it's empty.
+// offers/offers.json up to date. Expired offers (book_by in the past) are
+// dropped, and the newest (published_at) come first; offers without a date
+// keep the order they have in the file.
+//
+// data-offers="home": one row, as many cards as fit across (3 on phones),
+// and the section stays hidden when there are none.
+// data-offers="page": the same first row, then "Show more" adds a row at a time.
 async function renderOffers() {
   const section = document.querySelector("[data-offers]");
   if (!section) return;
+  const mode = section.dataset.offers;
+  const showEmpty = () => {
+    const empty = section.querySelector("[data-offers-empty]");
+    if (empty) empty.hidden = false;
+  };
   let data;
   try {
     const res = await fetch("offers/offers.json", { cache: "no-cache" });
-    if (!res.ok) return;
+    if (!res.ok) return showEmpty();
     data = await res.json();
   } catch {
-    return;
+    return showEmpty();
   }
   const today = new Date().toISOString().slice(0, 10);
-  const offers = (data.offers || []).filter((o) => !o.book_by || o.book_by >= today).slice(0, 6);
-  if (!offers.length) return;
-  const ask = section.dataset.offers || "contact.html";
-  const date = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" });
-  section.querySelector("[data-offer-grid]").innerHTML = offers
+  const offers = (data.offers || [])
+    .map((o, i) => ({ o, i }))
+    .filter(({ o }) => !o.book_by || o.book_by >= today)
+    .sort((a, b) => (b.o.published_at || "").localeCompare(a.o.published_at || "") || a.i - b.i)
+    .map(({ o }) => o);
+
+  const follow = section.querySelector("[data-follow-wrap]");
+  if (follow) follow.innerHTML = `<a class="btn btn-ghost" ${socialAttrs("facebook")}>Follow us on Facebook for new offers</a>`;
+  if (!offers.length) return showEmpty();
+
+  const b = BUSINESS.branch;
+  const date = (iso) => new Date(iso + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const grid = section.querySelector("[data-offer-grid]");
+  grid.innerHTML = offers
     .map(
       (o) => `<article class="offer-card">
         ${o.image ? `<img src="${escapeHtml(o.image)}" alt="" loading="lazy">` : `<div class="offer-card-art"><span>${escapeHtml(o.headline || o.title)}</span></div>`}
@@ -418,14 +440,33 @@ async function renderOffers() {
           ${o.price_from ? `<p class="offer-price">${escapeHtml(o.price_from)}</p>` : ""}
           <p class="muted">${escapeHtml(o.summary)}</p>
           <p class="offer-meta">${o.book_by ? `Book by ${date(o.book_by)}` : ""}${o.book_by && o.travel_dates ? " · " : ""}${escapeHtml(o.travel_dates || "")}</p>
-          <a class="btn btn-accent" href="${ask}">Ask us about this</a>
+          <a class="btn btn-accent" href="${tel(b.phone)}">Call us about this</a>
         </div>
       </article>`,
     )
     .join("");
-  const follow = section.querySelector("[data-follow]");
-  if (follow) follow.outerHTML = `<a class="btn btn-accent" ${socialAttrs("facebook")}>Follow us on Facebook for new offers</a>`;
   section.hidden = false;
+
+  const cards = Array.from(grid.children);
+  const more = section.querySelector("[data-offers-more]");
+  let rows = 1;
+  const perRow = () => {
+    const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").filter(Boolean).length || 1;
+    return cols > 1 ? cols : 3;
+  };
+  const layout = () => {
+    const limit = perRow() * rows;
+    cards.forEach((card, i) => (card.hidden = i >= limit));
+    if (more) more.hidden = cards.length <= limit;
+    const all = section.querySelector('a[href="offers.html"]');
+    if (all) all.hidden = mode === "home" && cards.length <= limit;
+  };
+  more?.addEventListener("click", () => {
+    rows += 1;
+    layout();
+  });
+  layout();
+  window.addEventListener("resize", layout);
 }
 
 document.addEventListener("DOMContentLoaded", renderOffers);

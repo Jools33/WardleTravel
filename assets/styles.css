@@ -1282,3 +1282,9 @@ details p { margin: 0.75rem 0 0; color: var(--slate-500); font-size: 0.95rem; }
   .contact-option .icon { grid-row: span 3; margin: 0; }
 }
 .hero-tall + .booking-wrap { margin-bottom: 1rem; }
+.offer-card[hidden] { display: none; }
+.offers-more { text-align: center; margin: 1.75rem 0 0; }
+.offers-more .btn[hidden] { display: none; }
+.offers-empty { max-width: 40rem; margin: 0 auto; text-align: center; }
+.offer-grid:empty { display: none; }
+#offers .row-between .btn[hidden] { display: none; }
