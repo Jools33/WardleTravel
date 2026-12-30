@@ -85,3 +85,31 @@ test("captions are tidied", async () => {
   const { tidyCaption } = await import("../src/extract.js");
   assert.equal(tidyCaption("Hook ☀️\\n\\nSell  \n\n\n\n✈️ A\n⏰ B"), "Hook ☀️\n\nSell\n\n✈️ A\n⏰ B");
 });
+
+test("competitor report is read from the private repo and needs a login", async () => {
+  const e = { ...env(), INSIGHTS_GITHUB_TOKEN: "t", INSIGHTS_REPO: "o/r", INSIGHTS_BRANCH: "claude/insights" };
+  const seen = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    seen.push([String(url), init.headers.authorization]);
+    if (String(url).includes("latest.json")) return new Response(JSON.stringify({ month: "2027-01", competitors: [{ name: "A" }] }));
+    return new Response(JSON.stringify([{ name: "latest.json" }, { name: "2026-12.json" }, { name: "2027-01.json" }]));
+  };
+  try {
+    const anon = await worker.fetch(req("/api/insights/competitors"), e, ctx);
+    assert.equal(anon.status, 401);
+    const login = await worker.fetch(req("/api/login", { method: "POST", body: JSON.stringify({ password: "pw" }) }), e, ctx);
+    const cookie = login.headers.get("set-cookie").split(";")[0];
+    const res = await worker.fetch(req("/api/insights/competitors", { headers: { cookie } }), e, ctx);
+    assert.equal(res.status, 200);
+    const data = await res.json();
+    assert.equal(data.report.competitors[0].name, "A");
+    assert.deepEqual(data.history, ["2027-01", "2026-12"]);
+    assert.match(seen[0][0], /\/repos\/o\/r\/contents\/reports\/competitors\/latest\.json\?ref=claude%2Finsights$/);
+    assert.equal(seen[0][1], "Bearer t");
+    const bad = await worker.fetch(req("/api/insights/competitors?month=../x", { headers: { cookie } }), e, ctx);
+    assert.equal(bad.status, 400);
+  } finally {
+    globalThis.fetch = realFetch;
+  }
+});

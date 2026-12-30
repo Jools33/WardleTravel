@@ -8,6 +8,7 @@
 import { extractOffers, rewriteCaptions } from "./extract.js";
 import { publishPhoto } from "./facebook.js";
 import { syncSites } from "./sites.js";
+import { insightsConfigured, loadReport } from "./insights.js";
 
 const COOKIE = "wos_session";
 const SESSION_DAYS = 30;
@@ -105,6 +106,7 @@ function configured(env) {
     ai: Boolean(env.ANTHROPIC_API_KEY),
     facebook: Boolean(env.FB_PAGE_ID && env.FB_PAGE_TOKEN),
     sites: Boolean(env.SITE_GITHUB_TOKEN && env.SITE_REPOS),
+    insights: insightsConfigured(env),
   };
 }
 
@@ -286,6 +288,15 @@ async function route(request, env, ctx) {
   if (path === "/api/sync" && method === "POST") {
     if (!configured(env).sites) return error("The websites haven't been connected yet.", 503);
     return json(await syncSites(env, await loadOffers(env)));
+  }
+
+  const ins = path.match(/^\/api\/insights\/([\w-]+)$/);
+  if (ins && method === "GET") {
+    if (!insightsConfigured(env)) return error("The reports haven't been connected yet.", 503);
+    const month = url.searchParams.get("month");
+    if (month && !/^\d{4}-\d{2}$/.test(month)) return error("That report month isn't valid.");
+    const data = await loadReport(env, ins[1], month);
+    return data ? json(data) : error("Not found.", 404);
   }
 
   const st = path.match(/^\/api\/offers\/([\w-]+)\/site$/);

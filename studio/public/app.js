@@ -56,6 +56,10 @@ function showLogin() {
 function showTab(name) {
   $$(".tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
   $$("[data-panel]").forEach((p) => (p.hidden = p.dataset.panel !== name));
+  if (name === "competitors" && !showTab.compLoaded) {
+    showTab.compLoaded = true;
+    loadCompetitors();
+  }
 }
 
 // ---------- Post image ----------
@@ -674,6 +678,98 @@ function wireUpload() {
     }
   });
 }
+
+
+// ---------- Competitors ----------
+
+// Only open links that are plain web addresses.
+const safeUrl = (u) => (/^https?:\/\//i.test(String(u || "")) ? String(u) : "");
+
+const linkTo = (u, text) => {
+  const url = safeUrl(u);
+  if (!url) return "";
+  let label = text;
+  try {
+    label ||= new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+  return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+};
+
+const list = (items) => (items && items.length ? `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join("")}</ul>` : "");
+
+const KIND = { independent: "Independent", chain: "High street chain", homeworker: "Home-based agent", online: "Online" };
+
+function competitorCard(c) {
+  const facts = [
+    c.kind && KIND[c.kind] ? KIND[c.kind] : c.kind,
+    c.town,
+    c.distance_miles != null ? `${c.distance_miles} miles` : "",
+    c.google_rating != null ? `Google ${c.google_rating}★${c.google_reviews != null ? ` (${c.google_reviews})` : ""}` : "",
+  ].filter(Boolean);
+  const links = [linkTo(c.website, "Website"), linkTo(c.facebook, "Facebook"), linkTo(c.instagram, "Instagram")].filter(Boolean);
+  const offers = (c.offers_seen || [])
+    .map((o) => `<li>${esc(o.title)}${o.price ? ` <strong>${esc(o.price)}</strong>` : ""}${o.source ? ` ${linkTo(o.source, "source")}` : ""}</li>`)
+    .join("");
+  return `<article class="card competitor">
+    <h3>${esc(c.name)}</h3>
+    <p class="muted small">${facts.map(esc).join(" · ")}</p>
+    ${c.address || c.phone ? `<p class="small">${esc([c.address, c.phone].filter(Boolean).join(" · "))}</p>` : ""}
+    ${links.length ? `<p class="small links">${links.join(" · ")}</p>` : ""}
+    ${c.specialities?.length ? `<p class="small"><strong>Known for:</strong> ${esc(c.specialities.join(", "))}</p>` : ""}
+    ${c.last_social_post ? `<p class="small"><strong>Last social post seen:</strong> ${esc(prettyDate(c.last_social_post))}</p>` : ""}
+    ${offers ? `<p class="small"><strong>Offers seen</strong></p><ul class="small">${offers}</ul>` : ""}
+    ${c.what_they_do_well ? `<p class="small"><strong>Doing well:</strong> ${esc(c.what_they_do_well)}</p>` : ""}
+    ${c.gaps ? `<p class="small"><strong>Where Wardle can stand out:</strong> ${esc(c.gaps)}</p>` : ""}
+    ${c.sources?.length ? `<details><summary class="small">Sources</summary><ul>${c.sources.map((u) => `<li>${linkTo(u)}</li>`).join("")}</ul></details>` : ""}
+  </article>`;
+}
+
+export function renderCompetitorReport(report) {
+  const comps = report.competitors || [];
+  return `
+    ${report.summary ? `<div class="card"><h3>Summary</h3><p>${esc(report.summary)}</p></div>` : ""}
+    ${report.takeaways?.length ? `<div class="card"><h3>Ideas for Wardle Travel</h3>${list(report.takeaways)}</div>` : ""}
+    ${report.changes?.length ? `<div class="card"><h3>What changed since last time</h3>${list(report.changes)}</div>` : ""}
+    <div class="competitor-list">${comps.map(competitorCard).join("")}</div>
+    ${report.sources_note ? `<p class="muted small">${esc(report.sources_note)}</p>` : ""}`;
+}
+
+async function loadCompetitors(month) {
+  const empty = $("#comp-empty");
+  const out = $("#comp-report");
+  if (!state.status?.configured?.insights) {
+    empty.textContent = "Reports aren't connected yet. Add the INSIGHTS_GITHUB_TOKEN secret (see the studio README).";
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+  out.innerHTML = '<p class="muted">Loading the report…</p>';
+  try {
+    const { report, history } = await api(`/api/insights/competitors${month ? `?month=${month}` : ""}`);
+    if (!report) {
+      out.innerHTML = "";
+      empty.textContent = "No report yet. The first one appears after the monthly check runs.";
+      empty.hidden = false;
+      return;
+    }
+    const sel = $("#comp-month");
+    if (!month) {
+      sel.innerHTML = `<option value="">Latest</option>` + history.map((m) => `<option value="${esc(m)}">${esc(new Date(m + "-15").toLocaleDateString("en-GB", { month: "long", year: "numeric" }))}</option>`).join("");
+      sel.hidden = history.length < 2;
+    }
+    const when = report.generated_at ? new Date(report.generated_at).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : "";
+    $("#comp-meta").textContent = `${(report.competitors || []).length} competitors${report.area ? ` · ${report.area}` : ""}${when ? ` · checked ${when}` : ""}. Facts come from public listings and may be out of date.`;
+    out.innerHTML = renderCompetitorReport(report);
+  } catch (err) {
+    out.innerHTML = "";
+    empty.textContent = err.message;
+    empty.hidden = false;
+  }
+}
+
+$("#comp-month").addEventListener("change", (e) => loadCompetitors(e.target.value));
 
 // ---------- Start ----------
 

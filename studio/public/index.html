@@ -38,6 +38,7 @@
         <button role="tab" data-tab="upload" class="active">New pack</button>
         <button role="tab" data-tab="drafts">To post <span class="count" id="count-drafts">0</span></button>
         <button role="tab" data-tab="posted">Posted <span class="count" id="count-posted">0</span></button>
+        <button role="tab" data-tab="competitors">Competitors</button>
       </nav>
 
       <div data-panel="upload">
@@ -71,6 +72,18 @@
       <div data-panel="posted" hidden>
         <p class="muted" id="posted-empty">Nothing posted yet.</p>
         <div id="posted" class="posted-list"></div>
+      </div>
+
+      <div data-panel="competitors" hidden>
+        <div class="card insight-head">
+          <div>
+            <h2>Local competitors</h2>
+            <p class="muted small" id="comp-meta">Checked by Claude once a month from public websites, Google and social media.</p>
+          </div>
+          <select id="comp-month" aria-label="Report month" hidden></select>
+        </div>
+        <p class="muted" id="comp-empty" hidden></p>
+        <div id="comp-report"></div>
       </div>
     </section>
   </main>
