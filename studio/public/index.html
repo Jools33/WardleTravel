@@ -113,9 +113,14 @@
         <div class="copy-row">
           <button class="btn small" data-action="copy-fb">Copy Facebook text</button>
           <button class="btn small" data-action="copy-ig">Copy Instagram text</button>
+          <button class="btn small" data-action="rewrite">✨ Rewrite in the new style</button>
         </div>
         <div class="publish">
-          <label class="check"><input type="checkbox" class="to-site" checked> Show on the website too</label>
+          <div class="site-row">
+            <span class="site-state small"></span>
+            <button class="btn small" data-action="site"></button>
+          </div>
+          <p class="muted small">Posting also puts the offer on the website. It comes off by itself after the book-by date.</p>
           <label class="check"><input type="checkbox" class="schedule-toggle"> Schedule for later</label>
           <input type="datetime-local" class="schedule" hidden>
           <div class="publish-row">

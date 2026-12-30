@@ -5,7 +5,7 @@
 // Static files (the app itself) come from ./public. Everything under /api/
 // is handled here and needs the studio password.
 
-import { extractOffers } from "./extract.js";
+import { extractOffers, rewriteCaptions } from "./extract.js";
 import { publishPhoto } from "./facebook.js";
 import { syncSites } from "./sites.js";
 
@@ -188,7 +188,9 @@ async function handlePublish(request, env, id) {
   const caption = form.get("caption") || offer.facebook_caption;
   const when = form.get("schedule"); // ISO date-time, optional
   const toFacebook = form.get("facebook") !== "false";
-  const toSite = form.get("site") !== "false";
+  // Everything posted to social media also goes on the website. Kate can take
+  // it down again from the studio.
+  const toSite = true;
   const imageBytes = await image.arrayBuffer();
 
   const result = {};
@@ -206,6 +208,7 @@ async function handlePublish(request, env, id) {
   offer.status = "published";
   offer.published = new Date().toISOString();
   if (toSite) {
+    if (!offer.on_site) offer.site_since = new Date().toISOString();
     offer.on_site = true;
     if (configured(env).sites) offer.site_image = `offers/img/${id}.jpg`;
   }
@@ -215,6 +218,33 @@ async function handlePublish(request, env, id) {
     result.sites = await syncSites(env, offers, { [id]: imageBytes });
   }
   return json({ offer, ...result });
+}
+
+// Put an offer on the website, or take it down, without touching Facebook.
+async function handleSite(request, env, id) {
+  if (!configured(env).sites) return error("The website isn't connected yet.", 503);
+  const form = await request.formData();
+  const offers = await loadOffers(env);
+  const offer = offers.find((o) => o.id === id);
+  if (!offer) return error("Offer not found.", 404);
+  const on = form.get("on") === "true";
+  const images = {};
+  if (on) {
+    if (offer.book_by && offer.book_by < new Date().toISOString().slice(0, 10)) {
+      return error("This offer's booking date has passed, so it can't go on the website.");
+    }
+    const image = form.get("image");
+    if (image && typeof image !== "string") {
+      images[id] = await image.arrayBuffer();
+      offer.site_image = `offers/img/${id}.jpg`;
+    }
+    if (!offer.on_site) offer.site_since = new Date().toISOString();
+  }
+  offer.on_site = on;
+  offer.updated = new Date().toISOString();
+  await saveOffers(env, offers);
+  const sites = await syncSites(env, offers, images);
+  return json({ offer, sites });
 }
 
 async function route(request, env, ctx) {
@@ -250,6 +280,20 @@ async function route(request, env, ctx) {
   if (path === "/api/sync" && method === "POST") {
     if (!configured(env).sites) return error("The websites haven't been connected yet.", 503);
     return json(await syncSites(env, await loadOffers(env)));
+  }
+
+  const st = path.match(/^\/api\/offers\/([\w-]+)\/site$/);
+  if (st && method === "POST") return handleSite(request, env, st[1]);
+
+  const r = path.match(/^\/api\/offers\/([\w-]+)\/rewrite$/);
+  if (r && method === "POST") {
+    if (!configured(env).ai) return error("The AI key isn't set up yet.", 503);
+    const offers = await loadOffers(env);
+    const offer = offers.find((o) => o.id === r[1]);
+    if (!offer) return error("Offer not found.", 404);
+    Object.assign(offer, await rewriteCaptions(env, offer), { updated: new Date().toISOString() });
+    await saveOffers(env, offers);
+    return json(offer);
   }
 
   const m = path.match(/^\/api\/offers\/([\w-]+)(\/publish)?$/);
